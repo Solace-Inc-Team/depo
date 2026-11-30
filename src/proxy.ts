@@ -9,10 +9,11 @@ export function proxy(request: NextRequest) {
   // quem chega na raiz sem sessão vê a apresentação; logado, cai direto no painel
   if (pathname === "/" && !request.cookies.has("sessao")) return NextResponse.rewrite(new URL("/inicio", request.url));
   if (!request.cookies.has("sessao") && PROTEGIDAS.has(pathname.split("/")[1])) {
-    const login = new URL("/login", request.url);
-    login.search = "";
-    login.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(login);
+    // o endereço que o navegador usou (o Traefik repassa o host e o protocolo): o request.url do servidor traz o
+    // endereço interno do contêiner (https://0.0.0.0:3000), e o redirecionamento levava para lá
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
+    const proto = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
+    return NextResponse.redirect(new URL(`/login?${new URLSearchParams({ next: pathname + search })}`, `${proto}://${host}`));
   }
   // o endereço da tela segue para o servidor: se a sessão tiver vencido, o login volta para ela (requireUser)
   const headers = new Headers(request.headers);
