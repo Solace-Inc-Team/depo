@@ -33,7 +33,7 @@ const Desliza = ({ nome, children }: { nome: string; children: React.ReactElemen
   </ViewTransition>
 );
 // o mesmo nome na fila e na rua: quando o pedido sai, o cartão desliza de uma coluna para a outra
-// data-vt: o cartão já entra pela própria transição; a linha nova só acende, sem a entrada de linha por cima (globals.css)
+// data-vt: o cartão já entra pela própria transição; depois da primeira cascata da tela, a de linha não roda por cima (globals.css)
 const Card = ({ id, children }: { id: string; children: React.ReactElement<{ "data-vt"?: boolean }> }) => (
   <ViewTransition name={`pedido-${id}`} share="morph" update="move" enter="item-in" exit="item-out" default="none">
     {cloneElement(children, { "data-vt": true })}

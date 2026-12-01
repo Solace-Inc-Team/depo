@@ -1,15 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { formatBRL } from "@/lib/money";
+import { useInView } from "./in-view";
 
 const money = { style: "currency", currency: "BRL" } as const;
 
+// "once": só a primeira abertura conta do zero (os números que montam juntos nesse primeiro segundo);
+// voltar ao painel mostra o valor direto, sem a pausa no zero contradizendo o resto da tela
+let firstOpenAt = 0;
+const isFirstOpen = () => {
+  firstOpenAt ||= Date.now();
+  return Date.now() - firstOpenAt < 1000;
+};
+
 /**
- * Número que rola como contador quando muda com a tela aberta. Ao abrir, já chega com o valor certo: um caixa
- * que mostra R$ 0,00 por meio segundo está mostrando informação errada. `fromZero` conta a partir de zero só
- * onde o número é a apresentação (o preço da assinatura). Quem pediu menos movimento vê o número trocar direto.
+ * Número que rola como contador quando muda. `fromZero` faz a primeira exibição contar a partir de zero:
+ * ao abrir a tela (painel) ou, com "visible", quando o número aparece na rolagem (página inicial).
+ * Quem pediu menos movimento no aparelho vê o número trocar direto.
  */
 export function LiveNumber({
   value,
@@ -19,22 +28,30 @@ export function LiveNumber({
 }: {
   value: number;
   cents?: boolean;
-  fromZero?: boolean;
+  fromZero?: boolean | "visible" | "once";
   className?: string;
 }) {
-  // espera a troca de tela terminar, senão as duas animações disputam o mesmo quadro em celular fraco
-  const [ready, setReady] = useState(!fromZero);
+  const ref = useRef<HTMLSpanElement>(null);
+  const visible = useInView(ref, fromZero === "visible");
+  // começa no zero e depois vai para o valor real: é isso que faz rolar ao abrir. Ao abrir a tela espera a
+  // troca de tela terminar, senão as duas animações disputam o mesmo quadro em celular fraco
+  // no servidor a primeira abertura não é medida (ficava marcada desde o primeiro acesso ao servidor): ele manda o
+  // zero, igual ao navegador, e o número não aparece cheio, volta a zero e sobe
+  const [ready, setReady] = useState(() => !fromZero || (fromZero === "once" && typeof window !== "undefined" && !isFirstOpen()));
   useEffect(() => {
-    if (ready) return;
-    const id = setTimeout(() => setReady(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 340);
+    if (ready || !visible) return;
+    // com menos movimento o valor entra logo, sem o zero parado na tela
+    const ja = fromZero === "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = setTimeout(() => setReady(true), ja ? 0 : 340);
     return () => clearTimeout(id);
-  }, [ready]);
+  }, [ready, visible, fromZero]);
   const shown = ready ? value : 0;
-  // mudança de valor numa tela de trabalho tem que ser rápida, senão passa por números errados no caminho
+  // contando do zero pode demorar; mudança de valor numa tela de trabalho tem que ser rápida, senão passa
+  // por números errados no meio do caminho
   const timing = { duration: fromZero && !ready ? 700 : 250, easing: "cubic-bezier(0.16, 1, 0.3, 1)" };
   // o leitor de tela lê dígito por dígito o que está rolando; ele recebe só o valor final, em texto comum
   return (
-    <span className={`inline-block ${className}`}>
+    <span ref={ref} className={`inline-block ${className}`}>
       <NumberFlow aria-hidden="true" transformTiming={timing} spinTiming={timing} value={cents ? shown / 100 : shown} locales="pt-BR" format={cents ? money : undefined} className="num" />
       <span className="sr-only">{cents ? formatBRL(value) : value.toLocaleString("pt-BR")}</span>
     </span>

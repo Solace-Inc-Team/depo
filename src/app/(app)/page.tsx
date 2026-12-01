@@ -135,7 +135,7 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
         <section className="panel mb-6 grid grid-cols-2 divide-line sm:grid-cols-3 sm:divide-x">
           <div className="col-span-2 flex flex-col p-5 max-sm:p-4 sm:col-span-1">
             <p className="text-muted">Vendido {noDia}</p>
-            <LiveNumber value={d.revenue} cents className="text-[2rem] leading-tight font-semibold tracking-[-0.03em]" />
+            <LiveNumber value={d.revenue} cents fromZero="once" className="text-[2rem] leading-tight font-semibold tracking-[-0.03em]" />
             <p className="mt-1 text-sm text-muted">
               {d.deliveredCount} {d.deliveredCount === 1 ? "pedido entregue" : "pedidos entregues"}
               {comparativo && (
@@ -149,7 +149,7 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
           </div>
           <div className="flex flex-col border-t border-line p-5 max-sm:border-r max-sm:p-4 sm:border-t-0">
             <p className="text-muted max-sm:text-[13px]">Dinheiro na rua<span className="max-sm:hidden"> agora</span></p>
-            <LiveNumber value={d.cashInStreet} cents className="text-[2rem] leading-tight font-semibold tracking-[-0.03em] max-sm:text-[1.375rem]" />
+            <LiveNumber value={d.cashInStreet} cents fromZero="once" className="text-[2rem] leading-tight font-semibold tracking-[-0.03em] max-sm:text-[1.375rem]" />
             {/* a linha de apoio logo embaixo do número, na mesma altura nos três cartões */}
             <p className="mt-1 text-sm text-muted max-sm:text-[12px]">
               com {d.openShifts.length} {d.openShifts.length === 1 ? "entregador" : "entregadores"}
@@ -160,7 +160,7 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
           <div className="flex flex-col border-t border-line p-5 max-sm:p-4 sm:border-t-0">
             <p className="text-muted max-sm:text-[13px]">Fila agora</p>
             <p className="num text-[2rem] leading-tight font-semibold tracking-[-0.03em] max-sm:text-[1.375rem]">
-              <LiveNumber value={d.pending} /> <span className="text-xl font-medium text-muted max-sm:text-[15px]">aguardando</span>
+              <LiveNumber value={d.pending} fromZero="once" /> <span className="text-xl font-medium text-muted max-sm:text-[15px]">aguardando</span>
             </p>
             {/* uma linha só: a barra com legenda repetia o número de cima ("Aguardando saída 11") */}
             <p className="mt-1 text-sm text-muted max-sm:text-[12px]">{d.inRoute} em rota</p>
