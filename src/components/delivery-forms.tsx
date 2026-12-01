@@ -32,7 +32,7 @@ export function DeliveryExceptions({ order, items, forDriver = false }: { order:
             <label className="label" htmlFor={`onote-${orderId}`}>Detalhe (opcional)</label>
             <input id={`onote-${orderId}`} name="note" maxLength={160} className="input" />
           </div>
-          <p className="text-[13px] text-muted">
+          <p className="text-corpo text-muted">
             O pedido volta para a fila da loja e os produtos saem {forDriver ? "da sua conta" : "da conta do entregador"}.
           </p>
           <button className="btn btn-danger w-full">Registrar e devolver à fila</button>

@@ -74,7 +74,7 @@ export default async function Acompanhar({ params }: PageProps<"/pedir/[slug]/ac
       <AtualizaSozinho ativo={!cancelado && !entregue} />
       {/* mesmo véu do topo da página de pedir: o feixe de luz não apaga o texto */}
       <header className="rounded-2xl bg-bg/60 px-5 py-3 backdrop-blur-md">
-        <p className="text-[13px] text-muted">{loja.name}</p>
+        <p className="text-corpo text-muted">{loja.name}</p>
         <h1 className="h1">Pedido #{p.number}</h1>
         <ContatoLoja phone={loja.phone} address={loja.address} />
       </header>
@@ -103,13 +103,13 @@ export default async function Acompanhar({ params }: PageProps<"/pedir/[slug]/ac
             {etapas.map((e, i) => (
               <li key={e.nome} data-feita={e.feita || undefined} data-vez={i === daVez || undefined} style={{ "--i": i } as React.CSSProperties}>
                 <span className={e.feita ? "" : "text-muted"}>{e.nome}</span>
-                {e.hora && <span className="num text-[13px] text-muted">{quando(e.hora)}</span>}
+                {e.hora && <span className="num text-corpo text-muted">{quando(e.hora)}</span>}
               </li>
             ))}
           </ol>
         )}
         {p.occurrence && !naRua && !entregue && !cancelado && (
-          <p className="mt-4 rounded-md bg-warn-soft px-3 py-2 text-[13px] text-warn-fg">
+          <p className="mt-4 rounded-md bg-warn-soft px-3 py-2 text-corpo text-warn-fg">
             Não conseguimos entregar da última vez ({p.occurrence}). A loja vai combinar com você e mandar de novo.
           </p>
         )}
@@ -131,9 +131,9 @@ export default async function Acompanhar({ params }: PageProps<"/pedir/[slug]/ac
           <span className="text-muted">{pagamento[p.paymentMethod]}</span>
           <span className="num text-xl font-semibold">{formatBRL(p.totalCents)}</span>
         </div>
-        {p.paymentMethod === "dinheiro" && p.changeForCents ? <p className="mt-1 text-[13px] text-muted">Troco para {formatBRL(p.changeForCents)}</p> : null}
+        {p.paymentMethod === "dinheiro" && p.changeForCents ? <p className="mt-1 text-corpo text-muted">Troco para {formatBRL(p.changeForCents)}</p> : null}
         {p.paymentMethod === "pix" && p.pixConfirmedAt && (
-          <p className="mt-2 flex items-center gap-2 text-[13px] text-ok">
+          <p className="mt-2 flex items-center gap-2 text-corpo text-ok">
             <CheckSucesso size={18} />
             Pix recebido pela loja.
           </p>
@@ -144,7 +144,7 @@ export default async function Acompanhar({ params }: PageProps<"/pedir/[slug]/ac
         <section className="panel mt-4 space-y-3 p-5">
           <p className="font-semibold">Pague com Pix</p>
           <PixBox code={pix.codigo} />
-          <p className="text-[13px] text-muted">
+          <p className="text-corpo text-muted">
             {pix.automatico
               ? "Assim que o Pix cair, esta página mostra que foi recebido."
               : aPagar
@@ -154,7 +154,7 @@ export default async function Acompanhar({ params }: PageProps<"/pedir/[slug]/ac
         </section>
       )}
 
-      {!cancelado && !entregue && <p className="mt-6 text-center text-[13px] text-muted">Esta página se atualiza sozinha.</p>}
+      {!cancelado && !entregue && <p className="mt-6 text-center text-corpo text-muted">Esta página se atualiza sozinha.</p>}
     </main>
     </div>
   );

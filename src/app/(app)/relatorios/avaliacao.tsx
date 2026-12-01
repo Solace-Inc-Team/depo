@@ -12,7 +12,7 @@ const cor = (n: number) => (n >= 8 ? "text-ok" : n < 6 ? "text-warn-fg" : "text-
 function Parte({ titulo, nota, peso, children }: { titulo: string; nota: number | null; peso: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-line p-3">
-      <p className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+      <p className="flex items-baseline justify-between gap-2 text-corpo text-muted">
         <span>
           {titulo} <span className="text-muted/70">({peso})</span>
         </span>
@@ -21,7 +21,7 @@ function Parte({ titulo, nota, peso, children }: { titulo: string; nota: number 
       <div className="nota-barra mt-2" aria-hidden="true">
         <span style={{ width: `${(nota ?? 0) * 10}%` }} />
       </div>
-      <p className="mt-2 text-[13px]">{children}</p>
+      <p className="mt-2 text-corpo">{children}</p>
     </div>
   );
 }
@@ -34,18 +34,18 @@ function Linha({ e, equipeMin, equipeRitmo }: { e: Avaliacao; equipeMin: number 
         <summary className="tap flex cursor-pointer list-none items-center gap-3 px-4 py-3">
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{e.nome}</span>
-            <span className="block text-[13px] text-muted">
+            <span className="block text-corpo text-muted">
               {e.entregas} {e.entregas === 1 ? "entrega" : "entregas"}
             </span>
           </span>
           {e.nota === null ? (
-            <span className="text-right text-[13px] text-muted">Em avaliação<span className="block">{MINIMO_ENTREGAS - e.entregas === 1 ? "falta 1 entrega" : `faltam ${MINIMO_ENTREGAS - e.entregas} entregas`}</span></span>
+            <span className="text-right text-corpo text-muted">Em avaliação<span className="block">{MINIMO_ENTREGAS - e.entregas === 1 ? "falta 1 entrega" : `faltam ${MINIMO_ENTREGAS - e.entregas} entregas`}</span></span>
           ) : (
             <span className="num text-right">
               {/* nota parcial (faltou uma parte) não ganha cor: verde dizia "ótimo" sem medir tudo */}
               <span className={`text-xl font-semibold ${e.parcial ? "text-fg" : cor(e.nota)}`}>{umaCasa(e.nota)}</span>
-              <span className="text-[13px] text-muted">/10</span>
-              {e.parcial && <span className="block text-[13px] text-muted">parcial</span>}
+              <span className="text-corpo text-muted">/10</span>
+              {e.parcial && <span className="block text-corpo text-muted">parcial</span>}
             </span>
           )}
           <ChevronDown size={16} strokeWidth={1.75} className="nota-seta shrink-0 text-muted" aria-hidden="true" />
@@ -80,7 +80,7 @@ function Linha({ e, equipeMin, equipeRitmo }: { e: Avaliacao; equipeMin: number 
             )}
           </Parte>
           {ocorrencias.length > 0 && (
-            <p className="text-[13px] text-muted sm:col-span-3">
+            <p className="text-corpo text-muted sm:col-span-3">
               Não contam na nota:{" "}
               {ocorrencias
                 .map(([k, n]) => `${(occurrenceKinds as Record<string, string>)[k] ?? k} (${n})`)
@@ -105,14 +105,14 @@ export async function AvaliacaoEntregadores({ tenantId, filial }: { tenantId: st
     <section className="panel mb-6">
       <h2 className="h2 flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
         Avaliação dos entregadores
-        <span className="text-[13px] font-normal text-muted">últimos {DIAS} dias</span>
+        <span className="text-corpo font-normal text-muted">últimos {DIAS} dias</span>
       </h2>
       <ul>
         {entregadores.map((e) => (
           <Linha key={e.id} e={e} equipeMin={equipeMinPorEntrega} equipeRitmo={equipeEntregasPorHora} />
         ))}
       </ul>
-      <p className="border-t border-line px-4 py-3 text-[13px] text-muted">
+      <p className="border-t border-line px-4 py-3 text-corpo text-muted">
         Faça o acerto da volta assim que o entregador chegar: o acerto marca o fim da viagem.
       </p>
     </section>

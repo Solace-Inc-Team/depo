@@ -158,15 +158,15 @@ export default async function Ajuda() {
           <Link href={voltar} aria-label="Voltar ao sistema" className="alvo">
             <Logo />
           </Link>
-          <Link href={voltar} className="btn h-11 text-[13px] sm:h-9">Voltar ao sistema</Link>
+          <Link href={voltar} className="btn h-11 text-corpo sm:h-9">Voltar ao sistema</Link>
         </div>
       </header>
       <main className="stagger mx-auto max-w-3xl px-6 py-12">
-        <p className="text-[13px] text-muted">Manual de operação, {roleLabel[user.role].toLowerCase()}</p>
+        <p className="text-corpo text-muted">Manual de operação, {roleLabel[user.role].toLowerCase()}</p>
         <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.03em]">Como usar o depo</h1>
         <nav aria-label="Seções" className="mt-8 flex flex-wrap gap-2">
           {ordem.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="btn h-11 text-[13px] sm:h-9">{s.titulo.split(":")[0]}</a>
+            <a key={s.id} href={`#${s.id}`} className="btn h-11 text-corpo sm:h-9">{s.titulo.split(":")[0]}</a>
           ))}
         </nav>
         <article className="legal manual mt-10">

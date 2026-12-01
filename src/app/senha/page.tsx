@@ -53,7 +53,7 @@ export default async function Senha() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="h2">Verificação em duas etapas</h2>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-1 text-corpo text-muted">
               Além da senha, o login pede um código do app autenticador do celular (Google Authenticator, Authy, 1Password).
             </p>
           </div>
@@ -82,7 +82,7 @@ export default async function Senha() {
               dangerouslySetInnerHTML={{ __html: qr! }}
             />
             <div className="min-w-0 flex-1">
-              <ol className="list-decimal space-y-1.5 pl-4 text-[13px] text-muted">
+              <ol className="list-decimal space-y-1.5 pl-4 text-corpo text-muted">
                 <li>No app autenticador, adicione uma conta pelo QR code.</li>
                 <li>Sem câmera? Digite a chave: <code className="num text-fg">
                     {u.secret!.match(/.{1,4}/g)!.map((g, i) => (
@@ -109,7 +109,7 @@ export default async function Senha() {
           </ActionForm>
         )}
       </section>
-      <p className="mt-10 flex gap-4 text-[13px] text-muted">
+      <p className="mt-10 flex gap-4 text-corpo text-muted">
         <Link href="/termos" className="hover:text-fg">Termos de uso</Link>
         <Link href="/privacidade" className="hover:text-fg">Política de privacidade</Link>
       </p>

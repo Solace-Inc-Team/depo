@@ -11,7 +11,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
           <Link href="/inicio" aria-label="Ir para o início" className="alvo">
             <Logo />
           </Link>
-          <nav className="flex gap-5 text-[13px] text-muted">
+          <nav className="flex gap-5 text-corpo text-muted">
             <Link href="/termos" className="alvo hover:text-fg">Termos de uso</Link>
             <Link href="/privacidade" className="alvo hover:text-fg">Privacidade</Link>
           </nav>
@@ -21,7 +21,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.03em]">{title}</h1>
         <p className="mt-2 text-muted">Versão de {termsDate}</p>
         <article className="legal mt-10">{children}</article>
-        <p className="mt-16 border-t border-line pt-6 text-[13px] text-muted">
+        <p className="mt-16 border-t border-line pt-6 text-corpo text-muted">
           {company.legalName}, CNPJ {company.cnpj}. Dúvidas: {company.email}.
         </p>
       </main>

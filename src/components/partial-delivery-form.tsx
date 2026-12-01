@@ -31,7 +31,7 @@ export function PartialDeliveryForm({ order, items, forDriver }: { order: Partia
   return (
     <ActionForm action={partialDeliveryAction} className="space-y-3">
       <input type="hidden" name="orderId" value={order.id} />
-      <p className="text-[13px] text-muted">
+      <p className="text-corpo text-muted">
         Quanto o cliente recebeu de cada item? {forDriver ? "O resto volta com você para a loja." : "O resto fica com o entregador até o acerto."}
       </p>
       {items.map((i) => (

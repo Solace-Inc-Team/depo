@@ -58,13 +58,13 @@ export default async function Fechamento({ searchParams }: PageProps<"/relatorio
       </div>
 
       <header className="mb-6 border-b border-line pb-4">
-        <p className="text-[13px] text-muted">
+        <p className="text-corpo text-muted">
           {user.tenantName}
           {user.branches.length > 1 && (filial ? `, filial ${user.branchName}` : ", todas as filiais")}
         </p>
         {/* na tela o título e o campo de data já dizem isso; volta só no papel */}
         <p className="hidden text-xl font-semibold first-letter:uppercase print:block">Fechamento de {longDay}</p>
-        <p className="text-[13px] text-muted">Emitido em {fmtDateTime(new Date())} por {user.name}</p>
+        <p className="text-corpo text-muted">Emitido em {fmtDateTime(new Date())} por {user.name}</p>
       </header>
 
       {/* dia sem nenhum movimento: uma linha só, em vez de "Nada no dia" repetido em cada bloco */}
@@ -105,7 +105,7 @@ export default async function Fechamento({ searchParams }: PageProps<"/relatorio
                 <span>
                   {driverName}: esperado <Money cents={s.expectedCashCents ?? 0} />, contado <Money cents={s.countedCashCents ?? 0} />
                   {s.differenceCents ? (
-                    <span className="block text-[13px] text-muted">
+                    <span className="block text-corpo text-muted">
                       {s.resolvedAt ? `Resolvido: ${resolutions[s.resolution as keyof typeof resolutions] ?? s.resolution}. ${s.resolutionNotes ?? ""}` : `Pendente. ${s.closingNotes}`}
                     </span>
                   ) : null}
@@ -147,7 +147,7 @@ export default async function Fechamento({ searchParams }: PageProps<"/relatorio
         <Row label="Fiado recebido hoje (venda de outro dia)" cents={fiadoIn} muted />
         {/* só o que aconteceu: num dia normal a linha não aparece */}
         {b.cancelled + b.refunded + b.occurrences + b.partials > 0 && (
-          <p className="pt-2 text-[13px] text-muted">
+          <p className="pt-2 text-corpo text-muted">
             Fora do normal:{" "}
             {[
               b.cancelled > 0 && `${b.cancelled} ${b.cancelled === 1 ? "cancelado" : "cancelados"}`,
@@ -163,7 +163,7 @@ export default async function Fechamento({ searchParams }: PageProps<"/relatorio
       </Block>
       )}
 
-      <div className="mt-12 hidden grid-cols-2 gap-12 text-center text-[13px] print:grid">
+      <div className="mt-12 hidden grid-cols-2 gap-12 text-center text-corpo print:grid">
         <p className="border-t border-fg pt-2">Conferido por</p>
         <p className="border-t border-fg pt-2">Responsável</p>
       </div>

@@ -58,7 +58,7 @@ function Esperando({ pergunta }: { pergunta: string }) {
   return (
     <div className="assistente-msg" data-esperando="" aria-hidden="true">
       <span className="assistente-ponto" data-estado="pensando" />
-      <span key={fase} className="texto-brilho text-[13px] animate-[fade-in_200ms_ease-out_both]">{frase}…</span>
+      <span key={fase} className="texto-brilho text-corpo animate-[fade-in_200ms_ease-out_both]">{frase}…</span>
     </div>
   );
 }
@@ -341,7 +341,7 @@ export function Conversa({
                   </span>
                 ))}
               </h2>
-              <p className="mt-1 text-[13px] text-muted">Pergunte sobre vendas, estoque, contas e clientes. Os números vêm do próprio sistema.</p>
+              <p className="mt-1 text-corpo text-muted">Pergunte sobre vendas, estoque, contas e clientes. Os números vêm do próprio sistema.</p>
             </div>
             <div className="assistente-sugestoes">
               {sugestoes.map(({ fato, pergunta: s }, i) => (
@@ -360,7 +360,7 @@ export function Conversa({
                 >
                   <CornerDownRight size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span className="min-w-0">
-                    {fato && <span className="block text-[12px] text-muted">{fato}</span>}
+                    {fato && <span className="block text-rotulo text-muted">{fato}</span>}
                     {s}
                   </span>
                 </button>
@@ -385,7 +385,7 @@ export function Conversa({
                     {!!t.dias?.length && <SemanaBarras semana={t.dias} cresce={t.chave === nova} />}
                   </div>
                   {(t.fontes?.length || t.analise) && (
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted">
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-rotulo text-muted">
                       {!!t.fontes?.length && <span>Dados {t.fontes.join(" e ")}</span>}
                       {t.analise && <span className="font-medium text-accent">Análise detalhada</span>}
                     </p>
@@ -441,7 +441,7 @@ export function Conversa({
       </form>
       {/* o rodapé só quando ajuda: o contador perto do fim do dia, e "Nova conversa" quando há conversa */}
       <Aparece quando={restam <= 10 || turnos.length > 0}>
-        <div className="assistente-faixa flex min-h-12 items-center justify-between gap-3 border-t border-line py-2 text-[12px] text-muted">
+        <div className="assistente-faixa flex min-h-12 items-center justify-between gap-3 border-t border-line py-2 text-rotulo text-muted">
           <span className="num">{restam > 10 ? "" : restam === 1 ? "Resta 1 pergunta hoje" : `Restam ${restam} perguntas hoje`}</span>
           <button type="button" className="btn btn-sm" onClick={(e) => recomecar(e)} disabled={!turnos.length || limpando || pendente}>
             <RotateCcw size={14} aria-hidden="true" /> Nova conversa

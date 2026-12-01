@@ -38,7 +38,7 @@ export default async function Erros() {
         </div>
       ) : (
         <section className="panel overflow-x-auto">
-          <p className="border-b border-line px-4 py-3 text-[13px] text-muted">
+          <p className="border-b border-line px-4 py-3 text-corpo text-muted">
             {open.length} em aberto, {list.length - open.length} {list.length - open.length === 1 ? "resolvido" : "resolvidos"}
           </p>
           <table className="table min-w-[48rem]">
@@ -63,21 +63,21 @@ export default async function Erros() {
                         <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-subtle p-3 text-[11px] leading-relaxed whitespace-pre-wrap">{e.stack}</pre>
                       )}
                     </details>
-                    <p className="text-[13px] text-muted">Primeira vez em {fmtDateTime(e.firstSeen)}</p>
+                    <p className="text-corpo text-muted">Primeira vez em {fmtDateTime(e.firstSeen)}</p>
                   </td>
                   <td className="whitespace-nowrap">
-                    <span className="num text-[13px]">{e.method} {e.path}</span>
-                    <p className="text-[13px] text-muted">{kindLabel[e.kind] ?? e.kind}</p>
+                    <span className="num text-corpo">{e.method} {e.path}</span>
+                    <p className="text-corpo text-muted">{kindLabel[e.kind] ?? e.kind}</p>
                   </td>
                   <td className="num text-right font-medium">{e.count}</td>
                   <td className="whitespace-nowrap text-muted">{fmtDateTime(e.lastSeen)}</td>
                   <td className="text-right">
                     {e.resolvedAt ? (
-                      <span className="text-[13px]">Resolvido</span>
+                      <span className="text-corpo">Resolvido</span>
                     ) : (
                       <ActionForm action={resolveErrorAction}>
                         <input type="hidden" name="errorId" value={e.id} />
-                        <button className="btn h-8 text-[13px]">Marcar resolvido</button>
+                        <button className="btn h-8 text-corpo">Marcar resolvido</button>
                       </ActionForm>
                     )}
                   </td>

@@ -24,7 +24,7 @@ export function DivisaoPagamento({ partes, contagem = false, className = "" }: {
           <span key={p.rotulo} className={`rounded-full ${p.tom}`} style={{ flexGrow: p.cents, "--i": i } as React.CSSProperties} />
         ))}
       </div>
-      <figcaption className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
+      <figcaption className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-corpo">
         {comCor.map((p, i) => (
           <span key={p.rotulo} className="flex items-center gap-2">
             <span className={`size-2 rounded-full ${p.tom}`} aria-hidden="true" />

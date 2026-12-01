@@ -70,7 +70,7 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
       <section className="panel mb-6 overflow-x-auto">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line px-4 py-3">
           <h2 className="h2">Vendas entregues por dia</h2>
-          {days.length > 0 && semFormas(formasDia) && <p className="text-[12px] text-muted">{semFormas(formasDia)}</p>}
+          {days.length > 0 && semFormas(formasDia) && <p className="text-rotulo text-muted">{semFormas(formasDia)}</p>}
         </div>
         {days.length ? (
           <table className="table tabela-pilha rotulada sm:min-w-[32rem]">
@@ -120,17 +120,17 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
       {/* divisória só entre os três números: a barra e a nota embaixo ocupam a largura toda e não levam borda lateral */}
       <section className="panel mb-6 grid sm:grid-cols-3">
         <div className="p-5 sm:border-r sm:border-line">
-          <p className="text-[13px] text-muted">Vendas entregues</p>
+          <p className="text-corpo text-muted">Vendas entregues</p>
           <Money cents={sum("total")} className="mt-1 block text-2xl font-semibold tracking-[-0.03em]" />
         </div>
         <div className="border-t border-line p-5 sm:border-t-0 sm:border-r">
-          <p className="text-[13px] text-muted">
+          <p className="text-corpo text-muted">
             <Link href={`/despesas?de=${fromStr}&ate=${toStr}`} className="alvo hover:text-fg hover:underline">Despesas</Link>
           </p>
           <Money cents={spent} className="mt-1 block text-2xl font-semibold tracking-[-0.03em]" />
         </div>
         <div className="border-t border-line p-5 sm:border-t-0">
-          <p className="text-[13px] text-muted">Resultado (vendas menos despesas)</p>
+          <p className="text-corpo text-muted">Resultado (vendas menos despesas)</p>
           <Money
             cents={sum("total") - spent}
             className={`mt-1 block text-2xl font-semibold tracking-[-0.03em] ${sum("total") - spent < 0 ? "text-danger" : ""}`}
@@ -145,7 +145,7 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
             { rotulo: "Fiado", cents: sum("credit") },
           ]}
         />
-        <p className="border-t border-line px-5 py-3 text-[13px] text-muted sm:col-span-3">
+        <p className="border-t border-line px-5 py-3 text-corpo text-muted sm:col-span-3">
           Fiado recebido no período: <Money cents={fiadoTotal} className="font-medium text-fg" /> (já contado nas vendas, no dia da entrega).
         </p>
       </section>
@@ -157,7 +157,7 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
         <section className="panel overflow-x-auto">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line px-4 py-3">
             <h2 className="h2">Por entregador</h2>
-            {breakdown.byDriver.length > 0 && semFormas(formasEntregador) && <p className="text-[12px] text-muted">{semFormas(formasEntregador)}</p>}
+            {breakdown.byDriver.length > 0 && semFormas(formasEntregador) && <p className="text-rotulo text-muted">{semFormas(formasEntregador)}</p>}
           </div>
           {breakdown.byDriver.length ? (
             <table className="table tabela-pilha rotulada sm:min-w-[32rem]">
@@ -222,7 +222,7 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
           <section className="panel mb-6 flex flex-wrap sm:divide-x sm:divide-line" aria-label="Fora do normal no período">
             {itens.map((i) => (
               <div key={i.rotulo} className="min-w-[9rem] flex-1 p-4">
-                <p className="text-[13px] text-muted">{i.rotulo}</p>
+                <p className="text-corpo text-muted">{i.rotulo}</p>
                 {i.cents !== undefined ? <Money cents={i.cents} className="mt-1 block text-xl font-semibold" /> : <p className="num mt-1 text-xl font-semibold">{i.n}</p>}
               </div>
             ))}

@@ -208,7 +208,7 @@ export default async function Acerto({ params }: PageProps<"/caixa/[id]">) {
                         {e.kind === "saida" ? "Gasto autorizado" : e.tripId ? "Acerto da volta" : "Repasse ao caixa"}
                         {e.note && `: ${e.note}`}
                       </p>
-                      <p className="text-[13px] text-muted">
+                      <p className="text-corpo text-muted">
                         {fmtQuando(e.createdAt)}, lançado por {e.by}
                         {e.voidedAt && `. Estornado: ${e.voidReason}`}
                       </p>
@@ -251,7 +251,7 @@ export default async function Acerto({ params }: PageProps<"/caixa/[id]">) {
                 <ActionForm action={cashEntryAction} className="space-y-3" reset>
                   <input type="hidden" name="shiftId" value={s.id} />
                   <input type="hidden" name="kind" value="saida" />
-                  <p className="text-[13px] text-muted">Entra nas despesas.</p>
+                  <p className="text-corpo text-muted">Entra nas despesas.</p>
                   {/* em meia coluna, valor e tipo lado a lado cortavam "Combustível": um embaixo do outro */}
                   <div className="grid gap-3">
                     <div>

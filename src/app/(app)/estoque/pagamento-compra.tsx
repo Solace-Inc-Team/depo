@@ -32,7 +32,7 @@ export function PagamentoCompra() {
         <label className="label" htmlFor="p-due">Vencimento do boleto</label>
         <input id="p-due" name="dueOn" type="date" required={boleto && !!valor} min={todayISO()} className="input sm:max-w-56" />
       </Aparece>
-      <p className="text-[13px] text-muted sm:col-span-2">
+      <p className="text-corpo text-muted sm:col-span-2">
         {!valor ? "Sem valor, entra só no estoque." : boleto ? "Vai para A pagar, em Despesas." : "Entra nas despesas de hoje."}
       </p>
     </>

@@ -56,10 +56,10 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
       </div>
 
       <header className="mb-5 border-b border-line pb-4">
-        <p className="text-[13px] text-muted">{user.tenantName}{user.branches.length > 1 ? `, ${user.branchName}` : ""}</p>
+        <p className="text-corpo text-muted">{user.tenantName}{user.branches.length > 1 ? `, ${user.branchName}` : ""}</p>
         {/* na tela o título de cima já diz isso; volta só no papel, onde o de cima não sai */}
         <p className="hidden text-xl font-semibold print:block">Rota de {d.name}</p>
-        <p className="text-[13px] text-muted">
+        <p className="text-corpo text-muted">
           {pedidos.length} {pedidos.length === 1 ? "entrega" : "entregas"}. Emitida em {fmtDateTime(new Date())}
           {turno ? `. Troco que levou: ${formatBRL(turno.openingCashCents)}` : ""}
         </p>
@@ -81,8 +81,8 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
                   <p className="num text-lg font-semibold">{formatBRL(o.totalCents)}</p>
                 </div>
                 <p>{o.customerAddress ?? "Sem endereço"}{o.customerReference ? `. ${o.customerReference}` : ""}</p>
-                {o.customerPhone && <p className="text-[13px] text-muted">{o.customerPhone}</p>}
-                <ul className="mt-2 text-[13px]">
+                {o.customerPhone && <p className="text-corpo text-muted">{o.customerPhone}</p>}
+                <ul className="mt-2 text-corpo">
                   {o.items.map((i) => (
                     <li key={i.id}>
                       <b className="num">{i.quantity}×</b> {i.name}
@@ -91,7 +91,7 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
                   ))}
                 </ul>
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-3">
-                  <div className="text-[13px]">
+                  <div className="text-corpo">
                     <p className="font-medium">
                       {paymentLabel[o.paymentMethod]}
                       {cobrar > 0 && o.paymentMethod !== "dinheiro" ? `, ${formatBRL(cobrar)} em dinheiro` : ""}
@@ -117,16 +117,16 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
       )}
 
       {pedidos.length > 0 && (
-        <footer className="mt-5 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-4 text-[13px]">
+        <footer className="mt-5 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-4 text-corpo">
           {/* a conta pronta: ele não precisa somar o troco com o que recebe */}
           <div>
             <p>
               Dinheiro a receber nesta rota: <b className="num">{formatBRL(dinheiro)}</b>
             </p>
             {acerto && acerto.expected > 0 && (
-              <p className="mt-1 text-[15px]">
+              <p className="mt-1 text-destaque">
                 Volte com <b className="num">{formatBRL(acerto.expected + dinheiro)}</b>{" "}
-                <span className="text-[13px] text-muted">(já está com {formatBRL(acerto.expected)} + {formatBRL(dinheiro)} desta rota)</span>
+                <span className="text-corpo text-muted">(já está com {formatBRL(acerto.expected)} + {formatBRL(dinheiro)} desta rota)</span>
               </p>
             )}
           </div>

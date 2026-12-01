@@ -112,7 +112,7 @@ export function DeliverButton({ orderId, label }: { orderId: string; label: stri
 
   if (waitingNetwork)
     return (
-      <p role="status" className="enter rounded-lg bg-warn-soft px-3 py-3 text-[15px] text-warn-fg">
+      <p role="status" className="enter rounded-lg bg-warn-soft px-3 py-3 text-destaque text-warn-fg">
         Sem internet. A entrega está guardada neste celular e será confirmada sozinha quando a conexão voltar.
       </p>
     );
@@ -123,7 +123,7 @@ export function DeliverButton({ orderId, label }: { orderId: string; label: stri
       // sem região viva: o leitor de tela lia o número a cada segundo; o foco vai direto para o Desfazer e ouve uma vez só
       <div key="desfazer" className="enter">
         <div className="flex items-center gap-3">
-          <p className="num flex-1 text-[15px]" aria-hidden="true">
+          <p className="num flex-1 text-destaque" aria-hidden="true">
             {/* o número desce rolando, como os outros números do sistema */}
             Confirmando em <LiveNumber value={left} />s…
           </p>
@@ -132,7 +132,7 @@ export function DeliverButton({ orderId, label }: { orderId: string; label: stri
             type="button"
             autoFocus
             aria-describedby={`confirmando-${orderId}`}
-            className="btn h-12 px-5 text-[15px]"
+            className="btn h-12 px-5 text-destaque"
             onClick={() => {
               setDesfez(true);
               setLeft(null);
@@ -161,12 +161,12 @@ export function DeliverButton({ orderId, label }: { orderId: string; label: stri
           buzz(10);
           setLeft(WAIT);
         }}
-        className="btn btn-primary deliver-btn h-12 w-full text-[15px]"
+        className="btn btn-primary deliver-btn h-12 w-full text-destaque"
       >
         {pending || left === 0 ? <TextoQueTroca texto="Confirmando…" brilho /> : label}
       </button>
       {error && (
-        <p role="alert" className="erro-form mt-2 rounded-lg bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger">
+        <p role="alert" className="erro-form mt-2 rounded-lg bg-danger-soft px-3 py-2 text-corpo font-medium text-danger">
           {error}
         </p>
       )}

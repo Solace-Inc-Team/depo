@@ -53,7 +53,10 @@ export function PageHeader({ title, description, children }: { title: string; de
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+/** Vazio. Com `linha`, numa parte da tela (bloco do Painel, histórico do Caixa): uma linha à esquerda, da altura
+ *  de uma linha da lista; um galão no meio de um painel alto parecia tela quebrada. O galão fica no vazio da tela. */
+export function Empty({ children, linha = false }: { children: ReactNode; linha?: boolean }) {
+  if (linha) return <p className="px-4 py-3.5 text-sm text-muted">{children}</p>;
   return (
     <div className="px-6 py-12 text-center text-muted">
       {/* galão vazio em desenho técnico: a linha tracejada é o nível que não tem */}

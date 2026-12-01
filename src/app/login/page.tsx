@@ -16,10 +16,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (user) redirect(next ?? (user.platformAdmin ? "/admin" : user.role === "entregador" ? "/entregador" : "/"));
   return (
     <TelaEntrada>
-      <h1 className="mt-7 text-center text-[1.75rem] leading-tight font-semibold tracking-[-0.03em]">Entrar</h1>
+      <h1 className="mt-7 text-center text-numero leading-tight font-semibold tracking-[-0.03em]">Entrar</h1>
       <p className="mt-1.5 text-center text-muted">Acesse o sistema da sua revenda.</p>
       {sp.expirou && (
-        <p role="status" className="mt-6 rounded-lg border border-warn-fg/40 bg-warn-soft px-3 py-2.5 text-center text-[13px] text-warn-fg">
+        <p role="status" className="mt-6 rounded-lg border border-warn-fg/40 bg-warn-soft px-3 py-2.5 text-center text-corpo text-warn-fg">
           Sua sessão expirou. Entre de novo para continuar.
         </p>
       )}
@@ -36,20 +36,20 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <button className="btn btn-primary h-11 w-full">Entrar</button>
       </ActionForm>
       {/* a explicação só aparece para quem precisa: um link curto no lugar de um parágrafo fixo */}
-      <details className="pergunta mt-4 text-center text-[13px]">
+      <details className="pergunta mt-4 text-center text-corpo">
         <summary className="alvo cursor-pointer text-muted hover:text-fg">Esqueci a senha</summary>
         <p className="mt-2 text-muted">Peça ao dono da empresa para redefinir. Se você é o dono, fale com o suporte do depo.</p>
       </details>
       {/* com o aviso "Criar conta com este e-mail" na tela, esta linha seria o mesmo botão duas vezes */}
       <div className="entrada-ainda">
-        <p className="min-h-0 overflow-hidden text-center text-[13px] text-muted">
+        <p className="min-h-0 overflow-hidden text-center text-corpo text-muted">
           <span className="block pt-6">
             Ainda não usa? <Link href="/cadastro" className="alvo font-medium text-fg hover:underline">Criar conta</Link>
           </span>
         </p>
       </div>
       {process.env.SEED_DEMO === "true" && (
-        <details className="pergunta mt-8 rounded-xl border border-line bg-surface/60 text-[13px] text-muted">
+        <details className="pergunta mt-8 rounded-xl border border-line bg-surface/60 text-corpo text-muted">
           <summary className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3 font-medium text-fg">
             Acessos de demonstração
             <span aria-hidden="true" className="pergunta-sinal" />

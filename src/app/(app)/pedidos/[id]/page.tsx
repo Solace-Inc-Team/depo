@@ -325,7 +325,7 @@ export default async function Pedido({ params }: PageProps<"/pedidos/[id]">) {
           {o.status === "entregue" && user.role === "dono" && (
             <section className="panel p-4">
               <h2 className="h2 mb-1">Estornar pedido</h2>
-              <p className="mb-3 text-[13px] text-muted">
+              <p className="mb-3 text-corpo text-muted">
                 {o.paymentMethod === "fiado"
                   ? "A venda sai dos números e a dívida do cliente diminui."
                   : "A venda sai dos números e a devolução do dinheiro entra nas despesas de hoje."}
@@ -342,7 +342,7 @@ export default async function Pedido({ params }: PageProps<"/pedidos/[id]">) {
                     <label className="label" htmlFor="refund-reason">Motivo</label>
                     <input id="refund-reason" name="reason" required minLength={3} className="input" />
                   </div>
-                  <label className="flex items-center gap-2 text-[13px]">
+                  <label className="flex items-center gap-2 text-corpo">
                     <Marcar name="restock" defaultChecked />
                     Os produtos voltaram para a loja
                   </label>
@@ -360,7 +360,7 @@ export default async function Pedido({ params }: PageProps<"/pedidos/[id]">) {
           {(o.status === "aguardando_pagamento" || o.status === "aberto" || o.status === "em_rota") && (
             <section className="panel p-4">
               <h2 className="h2 mb-1">Cancelar pedido</h2>
-              <p className="mb-3 text-[13px] text-muted">
+              <p className="mb-3 text-corpo text-muted">
                 {o.status === "em_rota" ? "Os produtos voltam do entregador para a loja." : "O pedido sai da fila e o motivo fica registrado no histórico."}
               </p>
               {/* fechado até alguém pedir, como o estorno: ação sem volta não fica com o campo aberto na tela */}

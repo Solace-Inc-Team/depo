@@ -106,10 +106,10 @@ export function PainelVivo() {
   const naRua = pedidos.filter((p) => p.status === "em_rota").reduce((s, p) => s + p.cents, 0) + 24800;
 
   return (
-    <div ref={caixa} className="pv flex text-left text-[13px]" aria-hidden="true">
+    <div ref={caixa} className="pv flex text-left text-corpo" aria-hidden="true">
       <aside className="hidden w-52 shrink-0 border-r border-line p-4 md:block">
         <Logo size={20} />
-        <p className="mt-2 mb-5 truncate text-[12px] text-muted">Distribuidora Fonte Azul</p>
+        <p className="mt-2 mb-5 truncate text-rotulo text-muted">Distribuidora Fonte Azul</p>
         <ul className="space-y-0.5">
           {nav.map(([Icone, rotulo]) => (
             <li key={rotulo} className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 ${rotulo === "Painel" ? "bg-subtle font-medium text-fg" : "text-muted"}`}>
@@ -123,31 +123,31 @@ export function PainelVivo() {
       <div className="min-w-0 flex-1 p-5 sm:p-7">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-[12px] text-muted">Quinta-feira, 12 de novembro</p>
+            <p className="text-rotulo text-muted">Quinta-feira, 12 de novembro</p>
             <p className="text-[19px] font-semibold tracking-[-0.02em]">Painel do dia</p>
           </div>
-          <span className="rounded-md bg-fg px-3 py-1.5 text-[12px] font-medium text-bg">Novo pedido</span>
+          <span className="rounded-md bg-fg px-3 py-1.5 text-rotulo font-medium text-bg">Novo pedido</span>
         </div>
 
         <div className="mt-5 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface">
           <div className="p-4">
-            <p className="text-[12px] text-muted">Vendido hoje</p>
+            <p className="text-rotulo text-muted">Vendido hoje</p>
             <LiveNumber value={vendido.cents} cents className="mt-1 text-[22px] font-semibold tracking-[-0.03em]" />
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-rotulo text-muted">
               {vendido.entregues} entregues · <span className="text-ok">+12% que ontem</span>
             </p>
           </div>
           <div className="p-4">
-            <p className="text-[12px] text-muted">Dinheiro na rua</p>
+            <p className="text-rotulo text-muted">Dinheiro na rua</p>
             <LiveNumber value={naRua} cents className="mt-1 text-[22px] font-semibold tracking-[-0.03em]" />
-            <p className="mt-1 text-[12px] text-muted">com 3 entregadores, a acertar</p>
+            <p className="mt-1 text-rotulo text-muted">com 3 entregadores, a acertar</p>
           </div>
           <div className="p-4">
-            <p className="text-[12px] text-muted">Fila agora</p>
+            <p className="text-rotulo text-muted">Fila agora</p>
             <p className="mt-1 text-[22px] font-semibold tracking-[-0.03em]">
               <LiveNumber value={conta("aberto")} /> <span className="text-[14px] font-normal text-muted">aguardando</span>
             </p>
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-rotulo text-muted">
               <LiveNumber value={conta("em_rota")} /> em rota
             </p>
           </div>

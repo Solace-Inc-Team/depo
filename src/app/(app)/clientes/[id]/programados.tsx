@@ -43,7 +43,7 @@ export function ProgramadosCliente({
               {/* o que vai se repetir, em leitura (sem borda de campo: não é editável) */}
               <div className="rounded-lg bg-subtle px-3 py-2.5 text-sm">
                 <p className="font-medium">{ultimo.resumo}</p>
-                <p className="mt-0.5 text-[13px] text-muted">
+                <p className="mt-0.5 text-corpo text-muted">
                   {ultimo.pagamento}
                   {ultimo.endereco ? `, ${ultimo.endereco}` : ""}
                   {ultimo.taxaCents > 0 ? `, taxa de ${formatBRL(ultimo.taxaCents)}` : ""}. Como no pedido <span className="num">#{ultimo.number}</span>.
@@ -60,7 +60,7 @@ export function ProgramadosCliente({
           {programados.map((p) => (
             <li key={p.id} className="py-3 first:pt-0 last:pb-0">
               <p className="font-medium">{p.resumo}</p>
-              <p className="mt-0.5 text-[13px] text-muted">
+              <p className="mt-0.5 text-corpo text-muted">
                 {paymentLabel[p.paymentMethod]}, {rotuloIntervalo(p.aCadaDias).toLowerCase()}.{" "}
                 {p.pausado ? <span className="font-medium text-warn-fg">Pausada</span> : <>Próxima: <span className="text-fg">{quando(p.proxima, hoje)}</span></>}
               </p>

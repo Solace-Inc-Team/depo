@@ -24,13 +24,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <div className="flex items-center gap-3">
             <Logo />
             <span className="text-line">/</span>
-            <span className="text-[13px] font-medium">Solace</span>
+            <span className="text-corpo font-medium">Solace</span>
             <span className="ml-3 hidden sm:block">
               <AdminNav openErrors={openErrors} />
             </span>
           </div>
           <Dicas lado="baixo" className="flex items-center gap-1">
-            <span className="mr-2 hidden text-[13px] text-muted sm:inline">{admin.email}</span>
+            <span className="mr-2 hidden text-corpo text-muted sm:inline">{admin.email}</span>
             <TemaBotao className="size-8" />
             <Link href="/senha" aria-label="Trocar senha" data-dica="Trocar senha" className="grid size-8 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg">
               <KeyRound size={15} strokeWidth={1.75} />

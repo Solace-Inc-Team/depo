@@ -154,13 +154,13 @@ export default async function Entregas() {
                         {p.clienteNome}
                       </Link>
                       {atraso > 0 && (
-                        <span className="ml-2 text-[13px] font-medium text-warn-fg">{atraso === 1 ? "era para ontem" : `atrasado ${atraso} dias`}</span>
+                        <span className="ml-2 text-corpo font-medium text-warn-fg">{atraso === 1 ? "era para ontem" : `atrasado ${atraso} dias`}</span>
                       )}
                       {/* como os cartões da fila: endereço, valor e pagamento; os itens embaixo */}
                       <p className="text-sm text-muted">
                         {p.endereco || "Sem endereço"}. <Money cents={p.totalCents} />, {paymentLabel[p.paymentMethod].toLowerCase()}
                       </p>
-                      <p className="text-[13px] text-muted">{p.resumo}</p>
+                      <p className="text-corpo text-muted">{p.resumo}</p>
                     </div>
                     <div className="flex gap-2">
                       <ActionForm action={pularProgramadoAction}>
@@ -205,7 +205,7 @@ export default async function Entregas() {
                         <span className="num text-muted">#{o.number}</span> {o.customerName ?? "Cliente"}
                         {o.origin === "portal" && <SiteBadge />}
                       </Link>
-                      <span className={`shrink-0 whitespace-nowrap text-[13px] ${late(o) ? "font-semibold text-danger" : "text-muted"}`}>
+                      <span className={`shrink-0 whitespace-nowrap text-corpo ${late(o) ? "font-semibold text-danger" : "text-muted"}`}>
                         {late(o) ? "Atrasado, " : ""}{ha(minutesSince(o.createdAt))}
                       </span>
                     </div>
@@ -222,7 +222,7 @@ export default async function Entregas() {
                     )}
                     {/* o porquê da sugestão só quando não é óbvio: o entregador já vai para o mesmo bairro */}
                     {onShift.length > 1 && sugestoes.get(o.id)?.motivo === "bairro" && (
-                      <p className="mt-1.5 text-[13px] text-muted">{primeiroNome(sugestoes.get(o.id)!.entregadorId)} já vai ao bairro {sugestoes.get(o.id)!.bairroEscrito}</p>
+                      <p className="mt-1.5 text-corpo text-muted">{primeiroNome(sugestoes.get(o.id)!.entregadorId)} já vai ao bairro {sugestoes.get(o.id)!.bairroEscrito}</p>
                     )}
                   </li>
                 </Card>
@@ -242,7 +242,7 @@ export default async function Entregas() {
           {/* a lista é de quem está em turno (livre ou na rua); o número é de pedidos que estão na rua */}
           <h2 className="h2 flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
             Entregadores em turno
-            {inRoute.length > 0 && <span className="text-[13px] font-normal text-muted">{inRoute.length === 1 ? "1 pedido na rua" : `${inRoute.length} pedidos na rua`}</span>}
+            {inRoute.length > 0 && <span className="text-corpo font-normal text-muted">{inRoute.length === 1 ? "1 pedido na rua" : `${inRoute.length} pedidos na rua`}</span>}
           </h2>
           {onShift.length ? (
             onShift.map((d) => {
@@ -257,7 +257,7 @@ export default async function Entregas() {
                 <div key={d.id} className="border-b border-line last:border-0">
                   {/* com pedidos, o nome é cabeçalho do grupo; livre, é uma linha comum: está pronto para sair */}
                   <Desliza nome={`entregador-${d.id}`}>
-                  <p className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 text-[13px] font-medium ${daViagem.length ? "bg-subtle py-2" : "py-3"}`}>
+                  <p className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 text-corpo font-medium ${daViagem.length ? "bg-subtle py-2" : "py-3"}`}>
                     <span>{d.name}</span>
                     {daViagem.length ? (
                       <span className="flex items-center gap-3 text-muted">
@@ -289,7 +289,7 @@ export default async function Entregas() {
                               <span className="num">#{o.number}</span> {o.customerName ?? "Cliente"}
                             </span>
                           </Link>
-                          <span className="text-[13px]">
+                          <span className="text-corpo">
                             {cashOf(o) > 0 ? <><Money cents={cashOf(o)} /> em dinheiro</> : paymentLabel[o.paymentMethod]}
                             {o.deliveredAt && `, às ${fmtTime(o.deliveredAt)}`}
                           </span>
@@ -301,7 +301,7 @@ export default async function Entregas() {
                             <span className="num text-muted">#{o.number}</span> {o.customerName ?? "Cliente"}
                             <span className="block text-sm text-muted">{o.customerAddress}</span>
                           </Link>
-                          <span className={`text-[13px] ${esquecido(minutesSince(o.dispatchedAt)) ? "font-medium text-warn-fg" : late(o) ? "font-semibold text-danger" : "text-muted"}`}>
+                          <span className={`text-corpo ${esquecido(minutesSince(o.dispatchedAt)) ? "font-medium text-warn-fg" : late(o) ? "font-semibold text-danger" : "text-muted"}`}>
                             saiu {ha(minutesSince(o.dispatchedAt))}
                             {esquecido(minutesSince(o.dispatchedAt)) && ". Confira se foi entregue"}
                             {/* o atraso também em palavra: a cor sozinha não chega a quem não distingue vermelho */}
@@ -333,7 +333,7 @@ export default async function Entregas() {
                               : null;
                             return (
                               zap && (
-                                <a href={zap} target="_blank" rel="noopener noreferrer" className="btn h-11 px-4 text-[13px] fino:h-8 fino:px-3">
+                                <a href={zap} target="_blank" rel="noopener noreferrer" className="btn h-11 px-4 text-corpo fino:h-8 fino:px-3">
                                   <MessageCircle size={14} strokeWidth={1.75} aria-hidden="true" /> Avisar cliente
                                 </a>
                               )
@@ -348,10 +348,10 @@ export default async function Entregas() {
                   {confere && entregues.length > 0 && tripId && (
                     <Desliza nome={`volta-${d.id}`}>
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3">
-                      <p className="text-[13px] text-muted">
+                      <p className="text-corpo text-muted">
                         {esperado > 0 ? <>Em dinheiro nesta volta: <Money cents={esperado} className="font-semibold text-fg" /></> : "Nada em dinheiro nesta volta"}
                       </p>
-                      <JanelaAcao label="Acertar a volta" titulo={`Acerto da volta de ${d.name.split(" ")[0]}`} primario>
+                      <JanelaAcao label="Acertar a volta" titulo={`Acerto da volta de ${d.name.split(" ")[0]}`}>
                         <AcertoVolta shiftId={daVolta[0].shiftId ?? ""} tripId={tripId} esperado={esperado}>
                           <ul className="divide-y divide-line rounded-lg border border-line text-sm">
                             {daVolta.map((o) => (
@@ -359,7 +359,7 @@ export default async function Entregas() {
                                 <span className="min-w-0 truncate">
                                   <span className="num text-muted">#{o.number}</span> {o.customerName ?? "Cliente"}
                                 </span>
-                                <span className="shrink-0 text-[13px] text-muted">
+                                <span className="shrink-0 text-corpo text-muted">
                                   {o.status === "em_rota" ? "continua com ele" : cashOf(o) > 0 ? <Money cents={cashOf(o)} className="text-fg" /> : paymentLabel[o.paymentMethod]}
                                 </span>
                               </li>

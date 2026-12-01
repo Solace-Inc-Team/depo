@@ -58,7 +58,7 @@ export default async function Produtos() {
       {/* conta nova: os produtos vieram prontos, e quem não vende um deles não sabe que é só desligar */}
       {/* sai recolhendo quando o último preço é confirmado: sumindo seco, a lista subia 61 px debaixo do mouse */}
       <Aparece quando={products.some((p) => p.precoSugerido && p.active)}>
-        <p className="mb-4 flex items-start gap-2 rounded-lg border border-line bg-subtle p-3 text-[13px]">
+        <p className="mb-4 flex items-start gap-2 rounded-lg border border-line bg-subtle p-3 text-corpo">
           <Info size={16} strokeWidth={2} className="mt-px shrink-0 text-muted" aria-hidden="true" />
           <span>
             Estes produtos já vieram cadastrados. Confira o preço de cada um. Se não vende algum, desligue{" "}
@@ -83,7 +83,7 @@ export default async function Produtos() {
             {/* preço que veio com o cadastro: se já está certo, um clique confirma (salvar tira a marca) */}
             {/* o aviso fica junto do botão: embaixo do preço ele empurrava só aquela coluna e desalinhava a linha */}
             <Aparece quando={!!p.precoSugerido} fora="col-span-2 lg:col-span-full" className="flex min-h-11 items-center gap-2 lg:min-h-9 lg:justify-end">
-              <span className="text-[12px] whitespace-nowrap text-warn-fg">Preço sugerido</span>
+              <span className="text-rotulo whitespace-nowrap text-warn-fg">Preço sugerido</span>
               <button className="btn btn-sm tap">
                 <Check size={14} aria-hidden="true" /> Confirmar preço
               </button>

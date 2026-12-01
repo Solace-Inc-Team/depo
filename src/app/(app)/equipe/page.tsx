@@ -33,7 +33,7 @@ export default async function Equipe() {
                 <select id="u-filial" name="branchId" className="input" defaultValue={user.branchId}>
                   {filiais.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
-                <p className="mt-1 text-[13px] text-muted">Quem é dono vê todas as filiais.</p>
+                <p className="mt-1 text-corpo text-muted">Quem é dono vê todas as filiais.</p>
               </div>
             )}
             <button className="btn btn-primary w-full">Adicionar</button>
@@ -63,7 +63,7 @@ export default async function Equipe() {
                   {/* outro dono só a Solace altera (domain/registry.ts). flex-wrap: em tela estreita as ações descem de
                       linha em vez de sair do cartão ("Desativar" ficava cortado) */}
                   {u.id !== user.userId && u.role !== "dono" && (
-                    <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-2 sm:justify-end">
+                    <div className="acoes-linha flex flex-wrap items-center justify-start gap-x-3 gap-y-2 sm:justify-end">
                       {varias && u.active && (
                         <PopoverForm label="Mudar de filial" titulo={u.name} action={mudarDeFilialAction} submit="Salvar">
                           <input type="hidden" name="userId" value={u.id} />

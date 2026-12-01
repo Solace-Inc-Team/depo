@@ -94,7 +94,7 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
         <section className="panel mb-6">
           <h2 className="h2 flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
             A pagar
-            <span className="text-[13px] font-normal text-muted"><Money cents={totalAPagar} /> em {aPagar.length} {aPagar.length === 1 ? "conta" : "contas"}</span>
+            <span className="text-corpo font-normal text-muted"><Money cents={totalAPagar} /> em {aPagar.length} {aPagar.length === 1 ? "conta" : "contas"}</span>
           </h2>
           <ul>
             {aPagar.map((c) => {
@@ -103,7 +103,7 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 last:border-0">
                   <div className="min-w-0">
                     <p className="font-medium">{c.description}</p>
-                    <p className="text-[13px]">
+                    <p className="text-corpo">
                       <span className={tom}>{quando}</span>
                       {c.fornecedor && <span className="text-muted">, {c.fornecedor}</span>}
                     </p>
@@ -111,6 +111,7 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
                   {/* no celular valor e ações descem sempre para a linha de baixo: todas as contas ficam iguais */}
                   <div className="flex items-center gap-4 max-sm:w-full">
                     <Money cents={c.amountCents} className="font-semibold max-sm:mr-auto" />
+                    <div className="acoes-linha flex items-center gap-4">
                     <PopoverForm label="Pagar" titulo={`${c.description}, ${formatBRL(c.amountCents)}`} action={pagarContaAction} submit="Marcar como paga">
                       <input type="hidden" name="contaId" value={c.id} />
                       <label className="label mb-0" htmlFor={`pg-m-${c.id}`}>Pago com</label>
@@ -127,6 +128,7 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
                         <input id={`cc-${c.id}`} name="reason" required minLength={3} maxLength={160} className="input" />
                       </PopoverForm>
                     )}
+                    </div>
                   </div>
                 </li>
               );
@@ -155,17 +157,17 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
           {/* com o menu lateral e a coluna da direita, o total fica em cima das categorias até sobrar largura (xl) */}
           <section className="panel grid sm:grid-cols-[auto_minmax(0,1fr)] sm:divide-x sm:divide-line lg:grid-cols-1 lg:divide-x-0 xl:grid-cols-[auto_minmax(0,1fr)] xl:divide-x">
             <div className="p-5 sm:pr-8">
-              <p className="text-[13px] text-muted">Total no período</p>
+              <p className="text-corpo text-muted">Total no período</p>
               <Money cents={total} className="mt-1 block text-[2rem] leading-tight font-semibold tracking-[-0.03em]" />
               {devolvido > 0 && (
-                <p className="mt-1 text-[13px] text-muted">
+                <p className="mt-1 text-corpo text-muted">
                   Fora do total: <Money cents={devolvido} /> devolvidos em estornos
                 </p>
               )}
             </div>
             {/* sem gasto nenhum, o cartão fica só com o total: a lista abaixo já diz que não há despesa */}
             {byCategory.length > 0 && (
-              <ul className="space-y-1.5 border-t border-line p-5 text-[13px] sm:border-t-0 lg:border-t xl:border-t-0">
+              <ul className="space-y-1.5 border-t border-line p-5 text-corpo sm:border-t-0 lg:border-t xl:border-t-0">
                 {byCategory.map(([cat, cents]) => (
                     <li key={cat} className="flex items-center gap-3">
                       <span className="w-36 shrink-0 truncate text-muted">{expenseCategories[cat as ExpenseCategory] ?? cat}</span>
@@ -199,7 +201,7 @@ export default async function Despesas({ searchParams }: PageProps<"/despesas">)
                         <p className={`font-medium ${e.voidedAt ? "line-through" : ""}`}>
                           {e.orderId ? <Link href={`/pedidos/${e.orderId}`} className="alvo hover:underline">{e.description}</Link> : e.description}
                         </p>
-                        <p className="text-[13px] text-muted">
+                        <p className="text-corpo text-muted">
                           {expenseCategories[e.category as ExpenseCategory] ?? e.category}, por {e.by}
                           {e.voidedAt && `. Cancelada: ${e.voidReason}`}
                         </p>

@@ -14,7 +14,7 @@ export function AvisoMp() {
   const a = mp ? textos[mp] : null;
   if (!a) return null;
   return (
-    <p role="status" className={`enter mt-3 rounded-md px-3 py-2 text-[13px] font-medium ${a.cor}`}>
+    <p role="status" className={`enter mt-3 rounded-md px-3 py-2 text-corpo font-medium ${a.cor}`}>
       {a.texto}
     </p>
   );

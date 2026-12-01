@@ -55,19 +55,19 @@ export default async function Admin() {
       {/* o dinheiro do depo: quanto entrou no mês e em que pé está cada assinatura (só empresas ativas) */}
       <dl className="panel mb-6 grid grid-cols-2 sm:grid-cols-4">
         <div className="border-line px-4 py-3 max-sm:col-span-2 max-sm:border-b sm:border-r">
-          <dt className="text-[13px] text-muted">Recebido em {mes()}</dt>
+          <dt className="text-corpo text-muted">Recebido em {mes()}</dt>
           <dd className="mt-0.5 text-xl font-semibold"><Money cents={recebido.cents} /></dd>
         </div>
         <div className="border-line px-4 py-3 max-sm:border-b sm:border-r">
-          <dt className="text-[13px] text-muted">Pagando</dt>
+          <dt className="text-corpo text-muted">Pagando</dt>
           <dd className="num mt-0.5 text-xl font-semibold">{contar("ok")}</dd>
         </div>
         <div className="border-l border-line px-4 py-3 max-sm:border-b sm:border-l-0 sm:border-r">
-          <dt className="text-[13px] text-muted">Em teste</dt>
+          <dt className="text-corpo text-muted">Em teste</dt>
           <dd className="num mt-0.5 text-xl font-semibold">{contar("teste")}</dd>
         </div>
         <div className="px-4 py-3 max-sm:col-span-2">
-          <dt className="text-[13px] text-muted">Vencidas ou pausadas</dt>
+          <dt className="text-corpo text-muted">Vencidas ou pausadas</dt>
           <dd className={`num mt-0.5 text-xl font-semibold ${contar("aviso", "perigo") ? "text-warn-fg" : ""}`}>{contar("aviso", "perigo")}</dd>
         </div>
       </dl>
@@ -96,7 +96,7 @@ export default async function Admin() {
                           {!t.active && <span className="ml-2 rounded bg-danger-soft px-1.5 py-0.5 text-xs font-semibold text-danger">suspensa</span>}
                         </p>
                         {!t.active && t.suspendedAt && (
-                          <p className={`text-[13px] ${daysAgo(t.suspendedAt)! > DELETE_DEADLINE_DAYS ? "font-medium text-danger" : "text-muted"}`}>
+                          <p className={`text-corpo ${daysAgo(t.suspendedAt)! > DELETE_DEADLINE_DAYS ? "font-medium text-danger" : "text-muted"}`}>
                             Suspensa {daysAgo(t.suspendedAt) === 0 ? "hoje" : `há ${daysAgo(t.suspendedAt)} ${daysAgo(t.suspendedAt) === 1 ? "dia" : "dias"}`}
                             {daysAgo(t.suspendedAt)! > DELETE_DEADLINE_DAYS && `: passou dos ${DELETE_DEADLINE_DAYS} dias da política, exclua os dados`}
                           </p>
@@ -132,7 +132,7 @@ export default async function Admin() {
                           <JanelaAcao label="Dar dias" titulo={`Dar dias a ${t.name}`} id={`dias-${t.id}`} semBotao>
                             <ActionForm action={darDiasAction} className="grid gap-3">
                               <input type="hidden" name="tenantId" value={t.id} />
-                              <p className="text-[13px] text-muted">Somam a partir de {t.pagoAte > hoje ? `${dataBR(t.pagoAte)}, quando vence` : "hoje"}.</p>
+                              <p className="text-corpo text-muted">Somam a partir de {t.pagoAte > hoje ? `${dataBR(t.pagoAte)}, quando vence` : "hoje"}.</p>
                               <div>
                                 <label className="label" htmlFor={`dd-${t.id}`}>Dias</label>
                                 <input id={`dd-${t.id}`} name="dias" type="number" inputMode="numeric" min={1} max={90} defaultValue={7} required className="input num w-24" />
@@ -152,7 +152,7 @@ export default async function Admin() {
                             <div>
                               <label className="label" htmlFor={`wa-campo-${t.id}`}>Instância na Evolution ou ID na Meta</label>
                               <input id={`wa-campo-${t.id}`} name="numeroId" defaultValue={t.whatsappNumeroId ?? ""} pattern="[a-z0-9\-]*" maxLength={40} autoComplete="off" placeholder="Ex.: depo-teste" className="input" />
-                              <p className="mt-1 text-[13px] text-muted">Deixe vazio para desligar.</p>
+                              <p className="mt-1 text-corpo text-muted">Deixe vazio para desligar.</p>
                             </div>
                             <button className="btn btn-primary mt-1">Salvar</button>
                           </ActionForm>
@@ -180,7 +180,7 @@ export default async function Admin() {
                           <JanelaAcao label="Excluir" titulo={`Excluir ${t.name}`} id={`excluir-${t.id}`} perigo semBotao>
                             <ActionForm action={deleteTenantAction} className="grid gap-3" confirm={`Apagar todos os dados de ${t.name}? Não tem volta.`}>
                               <input type="hidden" name="tenantId" value={t.id} />
-                              <p className="text-[13px] text-muted">
+                              <p className="text-corpo text-muted">
                                 Apaga clientes, pedidos, caixa, estoque, equipe e histórico. Não tem volta.{" "}
                                 <a href={`/admin/exportar?empresa=${t.id}`} className="underline">Exporte antes</a>.
                               </p>
@@ -195,7 +195,7 @@ export default async function Admin() {
                       </td>
                       <td>
                         <p className={`font-medium ${t.active ? tomCor[plano.tom] : ""}`}>{plano.rotulo}</p>
-                        <p className="text-[13px] whitespace-nowrap text-muted">{plano.linha}</p>
+                        <p className="text-corpo whitespace-nowrap text-muted">{plano.linha}</p>
                       </td>
                       <td className="num text-right">{t.orders30}</td>
                       <td className={idle !== null && idle > 7 && t.active ? "font-medium text-warn-fg" : ""}>
@@ -218,7 +218,7 @@ export default async function Admin() {
               {dias.map((d) => {
                 const x = d.data as { dias: number; motivo: string; ate: string };
                 return (
-                  <li key={d.id} className="border-b border-line px-4 py-2.5 text-[13px] last:border-0">
+                  <li key={d.id} className="border-b border-line px-4 py-2.5 text-corpo last:border-0">
                     <p className="flex flex-wrap justify-between gap-x-3">
                       <span>
                         <span className="font-medium">{d.empresa}</span>
@@ -239,7 +239,7 @@ export default async function Admin() {
             <h2 className="h2 border-b border-line px-4 py-3">Exclusões feitas</h2>
             <ul>
               {deletions.map((d) => (
-                <li key={d.id} className="flex flex-wrap justify-between gap-2 border-b border-line px-4 py-2.5 text-[13px] last:border-0">
+                <li key={d.id} className="flex flex-wrap justify-between gap-2 border-b border-line px-4 py-2.5 text-corpo last:border-0">
                   <span>
                     <span className="font-medium">{d.tenantName}</span>
                     <span className="text-muted">, por {d.deletedBy}</span>
@@ -258,8 +258,8 @@ export default async function Admin() {
         <section className="panel p-4">
           <h2 className="h2 mb-1">Assistente em {mes()}</h2>
           <p className="text-2xl font-semibold num">{dolares(ia.micro)}</p>
-          <p className="mb-3 text-[13px] text-muted">Gasto estimado pelos tokens. O valor cobrado está no Claude Console.</p>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+          <p className="mb-3 text-corpo text-muted">Gasto estimado pelos tokens. O valor cobrado está no Claude Console.</p>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-corpo">
             <div>
               <dt className="text-muted">Perguntas</dt>
               <dd className="num font-medium">{ia.perguntas}</dd>
@@ -311,7 +311,7 @@ export default async function Admin() {
           <p className="mb-3 text-sm text-muted">Uma faixa no topo do sistema de todo mundo, como manutenção ou novidade.</p>
           {aviso && (
             <div className="mb-4 rounded-lg border border-line bg-subtle px-3 py-2.5">
-              <p className="text-[13px] font-medium text-ok">No ar{aviso.ate ? `, até ${dataBR(new Date(aviso.ate.getTime() - 3 * 3600e3 - 1).toISOString().slice(0, 10))}` : ", até tirar"}</p>
+              <p className="text-corpo font-medium text-ok">No ar{aviso.ate ? `, até ${dataBR(new Date(aviso.ate.getTime() - 3 * 3600e3 - 1).toISOString().slice(0, 10))}` : ", até tirar"}</p>
               <p className="mt-0.5 text-sm">{aviso.texto}</p>
               <ActionForm action={tirarAvisoAction} confirm="Tirar o aviso do sistema de todas as empresas?" className="mt-2.5">
                 <button className="btn btn-sm">Tirar aviso</button>

@@ -16,7 +16,7 @@ export const metadata = { title: "Pedidos" };
 // pedido lançado há menos de um minuto acende na lista
 function CabecalhoDia({ g }: { g: { rotulo: string; itens: unknown[]; entregue: number } }) {
   return (
-    <span className="flex items-baseline justify-between gap-3 border-b border-line bg-subtle/60 px-4 py-2 text-[13px]">
+    <span className="flex items-baseline justify-between gap-3 border-b border-line bg-subtle/60 px-4 py-2 text-corpo">
       <span className="font-medium text-fg">{g.rotulo}</span>
       <span className="text-muted">
         {g.itens.length} {g.itens.length === 1 ? "pedido" : "pedidos"}
@@ -86,7 +86,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/pedidos">) {
               key={v}
               href={href(v)}
               aria-current={on ? "page" : undefined}
-              className={`relative flex min-h-11 shrink-0 items-center gap-1.5 pb-1 text-[13px] [@media(min-width:640px)_and_(pointer:fine)]:min-h-0 sm:pb-2.5 font-medium transition-colors ${
+              className={`relative flex min-h-11 shrink-0 items-center gap-1.5 pb-1 text-corpo [@media(min-width:640px)_and_(pointer:fine)]:min-h-0 sm:pb-2.5 font-medium transition-colors ${
                 on ? "text-fg" : "text-muted hover:text-fg"
               }`}
             >
@@ -110,7 +110,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/pedidos">) {
         </div>
         {/* a contagem já está na aba; aqui só diz quanto a busca achou */}
         {q && (
-          <p className="text-[13px] text-muted">
+          <p className="text-corpo text-muted">
             {orders.length} {orders.length === 1 ? "encontrado" : "encontrados"}
           </p>
         )}
@@ -134,8 +134,8 @@ export default async function Pedidos({ searchParams }: PageProps<"/pedidos">) {
                           </span>
                           <Money cents={o.totalCents} className="shrink-0 font-medium" />
                         </span>
-                        {o.customerAddress && <span className="mt-0.5 block truncate text-[13px] text-muted">{o.customerAddress}</span>}
-                        <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+                        {o.customerAddress && <span className="mt-0.5 block truncate text-corpo text-muted">{o.customerAddress}</span>}
+                        <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-corpo text-muted">
                           <StatusBadge status={o.status} />
                           {o.origin === "portal" && <SiteBadge />}
                           <span>
@@ -177,7 +177,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/pedidos">) {
                     </td>
                     <td>
                       <Link href={`/pedidos/${o.id}`} className="font-medium hover:underline">{o.customerName ?? "Balcão"}</Link>
-                      {o.customerAddress && <p className="text-[13px] text-muted">{o.customerAddress}</p>}
+                      {o.customerAddress && <p className="text-corpo text-muted">{o.customerAddress}</p>}
                     </td>
                     {/* entregue sem entregador é venda no balcão; sem entregador ainda é pedido esperando */}
                     <td>{o.driverName ?? <span className="whitespace-nowrap text-muted">{semEntregador[o.status] ?? ""}</span>}</td>

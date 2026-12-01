@@ -211,7 +211,7 @@ export function NewOrderForm({
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className={`relative min-h-11 rounded-md px-3.5 py-1.5 text-[13px] [@media(min-width:640px)_and_(pointer:fine)]:min-h-0 font-medium transition-colors ${mode === m ? "text-fg" : "text-muted hover:text-fg"}`}
+              className={`relative min-h-11 rounded-md px-3.5 py-1.5 text-corpo [@media(min-width:640px)_and_(pointer:fine)]:min-h-0 font-medium transition-colors ${mode === m ? "text-fg" : "text-muted hover:text-fg"}`}
             >
               {m === "entrega" ? "Entrega" : "Venda no balcão"}
             </button>
@@ -224,7 +224,7 @@ export function NewOrderForm({
             {/* o canal fica junto do cliente, à vista: lá embaixo ninguém mudava */}
             {mode === "entrega" && (
               <div role="group" aria-label="Pedido chegou por" className="flex items-center gap-1.5">
-                <span className="text-[13px] text-muted">Chegou por</span>
+                <span className="text-corpo text-muted">Chegou por</span>
                 {(["telefone", "whatsapp"] as const).map((c) => (
                   <button
                     key={c}
@@ -479,10 +479,10 @@ export function NewOrderForm({
                 <input id="discountReason" name="discountReason" maxLength={160} required={discountCents > 0} className="input" placeholder="Ex.: cliente antigo, 10 galões" />
               </div>
               <Aparece quando={parsedDiscount > subtotal && subtotal > 0}>
-                <p className="text-[13px] font-medium text-danger">O desconto é maior que o valor dos produtos ({formatBRL(subtotal)}).</p>
+                <p className="text-corpo font-medium text-danger">O desconto é maior que o valor dos produtos ({formatBRL(subtotal)}).</p>
               </Aparece>
               <Aparece quando={overLimit}>
-                <p className="text-[13px] font-medium text-warn-fg">Acima do seu limite de {discountLimitPct}%. Só o dono consegue lançar este desconto.</p>
+                <p className="text-corpo font-medium text-warn-fg">Acima do seu limite de {discountLimitPct}%. Só o dono consegue lançar este desconto.</p>
               </Aparece>
             </div>
           </details>
@@ -518,7 +518,7 @@ export function NewOrderForm({
             <button className="btn btn-primary mt-4 h-12 w-full text-lg max-lg:hidden" aria-disabled={!items.length} aria-describedby="lancar-dica" onClick={naoLancaVazio}>
               {mode === "balcao" ? "Registrar venda" : "Lançar pedido"}
             </button>
-            <p id="lancar-dica" aria-live="polite" className={`mt-2 hidden text-center text-[13px] lg:block ${semProduto && !items.length ? "font-medium text-danger" : "text-muted"}`}>
+            <p id="lancar-dica" aria-live="polite" className={`mt-2 hidden text-center text-corpo lg:block ${semProduto && !items.length ? "font-medium text-danger" : "text-muted"}`}>
               {semProduto && !items.length ? "Escolha ao menos um produto para lançar." : "Ctrl + Enter também lança"}
             </p>
           </div>
@@ -528,7 +528,7 @@ export function NewOrderForm({
       {/* no celular o total fica à vista enquanto se escolhe os produtos; o resumo completo segue no fim da página */}
       <div className="barra-pedido fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-bg/95 px-4 pt-3 backdrop-blur lg:hidden">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-muted">
+          <p className="text-corpo text-muted">
             {unidades ? `${unidades} ${unidades === 1 ? "item" : "itens"}` : "Nenhum produto"}
           </p>
           <LiveNumber value={shownTotal} cents className="text-xl font-semibold" />

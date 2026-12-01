@@ -92,8 +92,8 @@ export default async function Auditoria({ searchParams }: PageProps<"/auditoria"
                   const href = destino(r.entity, r.entityId);
                   return (
                     <li key={r.id} className="grid gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[4rem_10rem_1fr]">
-                      <span className="num text-[13px] text-muted">{hora.format(r.createdAt)}</span>
-                      <span className="text-[13px] font-medium">{r.userName ?? "Equipe Solace"}</span>
+                      <span className="num text-corpo text-muted">{hora.format(r.createdAt)}</span>
+                      <span className="text-corpo font-medium">{r.userName ?? "Equipe Solace"}</span>
                       <div className="min-w-0">
                         <p className="font-medium">
                           {href ? (
@@ -102,9 +102,9 @@ export default async function Auditoria({ searchParams }: PageProps<"/auditoria"
                             l.titulo
                           )}
                         </p>
-                        {l.detalhes.length > 0 && <p className="text-[13px] text-muted">{l.detalhes.join(" · ")}</p>}
+                        {l.detalhes.length > 0 && <p className="text-corpo text-muted">{l.detalhes.join(" · ")}</p>}
                         {l.mudancas.length > 0 && (
-                          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px]">
+                          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-corpo">
                             {l.mudancas.map(([campo, antes, depois], i) => (
                               <div key={i} className="contents">
                                 <dt className="text-muted">{campo}</dt>

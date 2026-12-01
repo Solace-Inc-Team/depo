@@ -49,7 +49,7 @@ const perguntas = [
 // criar conta é sempre o principal (o teste grátis vende sozinho); o WhatsApp fica ao lado, para quem quer conversar antes
 function BotaoContato({ className = "" }: { className?: string }) {
   return (
-    <Link href="/cadastro" className={`btn btn-primary h-11 px-5 text-[15px] ${className}`}>
+    <Link href="/cadastro" className={`btn btn-primary h-11 px-5 text-destaque ${className}`}>
       Criar conta <ArrowRight className="size-4" aria-hidden="true" />
     </Link>
   );
@@ -57,7 +57,7 @@ function BotaoContato({ className = "" }: { className?: string }) {
 
 function BotaoZap({ className = "" }: { className?: string }) {
   return temZap ? (
-    <a href={zap} target="_blank" rel="noopener noreferrer" className={`btn h-11 px-5 text-[15px] ${className}`}>
+    <a href={zap} target="_blank" rel="noopener noreferrer" className={`btn h-11 px-5 text-destaque ${className}`}>
       <MessageCircle className="size-4" aria-hidden="true" /> Conversar no WhatsApp
     </a>
   ) : null;
@@ -67,7 +67,7 @@ function BotaoZap({ className = "" }: { className?: string }) {
 function Capitulo({ rotulo, titulo, apoio, centro = false, tom = "text-accent" }: { rotulo: string; titulo: string; apoio: string; centro?: boolean; tom?: string }) {
   return (
     <div className={centro ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <p className={`text-[13px] font-medium ${tom}`}>{rotulo}</p>
+      <p className={`text-corpo font-medium ${tom}`}>{rotulo}</p>
       <h2 className="reveal mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-[2.75rem]">{titulo}</h2>
       <p className="mt-4 text-[16px] leading-relaxed text-muted sm:text-[17px]">{apoio}</p>
     </div>
@@ -82,8 +82,8 @@ export default function Inicio() {
           <Link href="/inicio" aria-label="depo, início" className="alvo">
             <Logo animar="entrada" />
           </Link>
-          <nav aria-label="Principal" className="flex items-center gap-6 text-[13px] text-muted">
-            <Link href="/login" className="btn px-3 text-[13px] fino:h-8">Entrar</Link>
+          <nav aria-label="Principal" className="flex items-center gap-6 text-corpo text-muted">
+            <Link href="/login" className="btn px-3 text-corpo fino:h-8">Entrar</Link>
           </nav>
         </div>
       </header>
@@ -93,7 +93,7 @@ export default function Inicio() {
           <div aria-hidden="true" className="topo-luz absolute inset-0 -z-10" />
           <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
             {/* o mesmo rótulo das seções (Capitulo), sem caixa nem bolinha: o verde aqui parecia status de sistema */}
-            <p style={atraso(0)} className="hero-in text-[13px] font-medium text-accent">Para revendas de água e gás</p>
+            <p style={atraso(0)} className="hero-in text-corpo font-medium text-accent">Para revendas de água e gás</p>
             <h1 className="mx-auto mt-6 max-w-[16ch] text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:max-w-none sm:text-[3.25rem] lg:text-[4.25rem]">
               {titulo.map((linha, l) => (
                 <span key={l} className="block">
@@ -119,7 +119,7 @@ export default function Inicio() {
             </p>
             <div style={atraso(400)} className="hero-in mt-8 flex flex-wrap justify-center gap-3">
               <BotaoContato />
-              <a href="#rua" className="btn h-11 px-5 text-[15px]">Ver como funciona</a>
+              <a href="#rua" className="btn h-11 px-5 text-destaque">Ver como funciona</a>
             </div>
           </div>
           <div style={atraso(520)} className="hero-in topo-palco relative mx-auto mt-16 max-w-[72rem] px-4 sm:mt-20 sm:px-6">
@@ -139,7 +139,7 @@ export default function Inicio() {
               {fatos.map(({ icone: Icone, t, d }, i) => (
                 <li key={t} style={atraso(i * 90)} className="fato">
                   <Icone size={18} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
-                  <p className="mt-3 text-[15px] font-semibold tracking-[-0.01em]">{t}</p>
+                  <p className="mt-3 text-destaque font-semibold tracking-[-0.01em]">{t}</p>
                   <p className="mt-1 text-[14px] leading-relaxed text-muted">{d}</p>
                 </li>
               ))}
@@ -216,7 +216,7 @@ export default function Inicio() {
                     <NivelVasilhame nome={p.nome} cheios={p.cheios} vazios={p.vazios} baixo={p.baixo} ordem={i} />
                     <div className="leading-tight">
                       <p className="num text-[22px] font-semibold tracking-[-0.03em]">{p.cheios}</p>
-                      <p className={`text-[12px] ${p.baixo ? "text-warn-fg" : "text-muted"}`}>{p.baixo ? `${p.nome}, abaixo do mínimo` : `${p.nome}, cheios`}</p>
+                      <p className={`text-rotulo ${p.baixo ? "text-warn-fg" : "text-muted"}`}>{p.baixo ? `${p.nome}, abaixo do mínimo` : `${p.nome}, cheios`}</p>
                     </div>
                   </div>
                 ))}
@@ -251,7 +251,7 @@ export default function Inicio() {
           {/* sozinho na linha (abaixo de 1024), o cartão não estica: o botão chegava a 804 px */}
           <div id="preco" className="w-full max-w-md scroll-mt-24 lg:max-w-none">
             <Peca className="bento">
-              <p className="text-[13px] font-medium text-accent">Preço</p>
+              <p className="text-corpo font-medium text-accent">Preço</p>
               <h2 className="reveal mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem]">
                 {PRECO ? (
                   <>
@@ -267,7 +267,7 @@ export default function Inicio() {
                   ? `Com tudo o que está nesta página, para a equipe inteira. Os primeiros ${DIAS_GRATIS} dias são grátis.`
                   : "Conte quantos entregadores e quantos pedidos por dia a sua revenda tem, e a gente responde com o valor."}
               </p>
-              <ul className="mt-6 space-y-2.5 border-t border-line pt-6 text-[15px]">
+              <ul className="mt-6 space-y-2.5 border-t border-line pt-6 text-destaque">
                 {INCLUSO.map((x) => (
                   <li key={x} className="flex items-center gap-3">
                     <Check size={15} strokeWidth={2.25} className="shrink-0 text-accent" aria-hidden="true" />
@@ -282,7 +282,7 @@ export default function Inicio() {
           </div>
 
           <div id="perguntas" className="scroll-mt-24">
-            <p className="text-[13px] font-medium text-accent">Perguntas</p>
+            <p className="text-corpo font-medium text-accent">Perguntas</p>
             <h2 className="reveal mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem]">O que todo dono pergunta.</h2>
             <div className="mt-6 border-t border-line">
               {perguntas.map(([q, a]) => (
@@ -316,7 +316,7 @@ export default function Inicio() {
       </main>
 
       <footer className="linha-suave">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-[13px] text-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-corpo text-muted sm:px-6">
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Logo size={18} />
             <span>Um produto Solace.</span>

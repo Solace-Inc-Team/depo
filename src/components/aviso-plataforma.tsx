@@ -24,9 +24,11 @@ export function AvisoPlataforma({ id, texto }: { id: string; texto: string }) {
   const aberto = !fechou && guardado !== id;
   return (
     <Aparece quando={aberto}>
-      <div role="status" className="mb-5 flex items-center gap-3 rounded-lg border border-line bg-subtle py-1.5 pr-1.5 pl-3.5 text-[13px]">
-        <Info size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
-        <p className="min-w-0 flex-1 py-1">{texto}</p>
+      {/* uma linha fina, sem cartão: um aviso informativo não pesa mais que o título da tela, e no celular não
+          empurra o trabalho para baixo. O X tem 44 px de toque sem aumentar a altura da linha (margem negativa) */}
+      <div role="status" className="mb-4 flex items-center gap-2.5 border-b border-line/60 pb-2 text-corpo text-muted">
+        <Info size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+        <p className="min-w-0 flex-1 leading-snug">{texto}</p>
         <button
           type="button"
           aria-label="Fechar aviso"
@@ -38,7 +40,7 @@ export function AvisoPlataforma({ id, texto }: { id: string; texto: string }) {
               // sem armazenamento (aba privada): fecha só agora
             }
           }}
-          className="grid size-11 shrink-0 place-items-center rounded-md text-muted hover:bg-bg hover:text-fg fino:size-8"
+          className="-my-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center rounded-md hover:bg-subtle hover:text-fg fino:-my-1.5 fino:-mr-1.5 fino:size-8"
         >
           <X size={15} strokeWidth={1.75} aria-hidden="true" />
         </button>

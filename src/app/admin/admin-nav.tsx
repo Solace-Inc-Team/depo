@@ -11,7 +11,7 @@ export function AdminNav({ openErrors }: { openErrors: number }) {
       <Link
         href={href}
         aria-current={on ? "page" : undefined}
-        className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium ${on ? "bg-subtle text-fg" : "text-muted hover:text-fg"}`}
+        className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-corpo font-medium ${on ? "bg-subtle text-fg" : "text-muted hover:text-fg"}`}
       >
         {label}
         {!!badge && <span className="selo-erros num rounded-full bg-danger px-1.5 text-[11px] leading-4 text-white">{badge}</span>}

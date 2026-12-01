@@ -48,8 +48,8 @@ function Cabecalho({ titulo, descricao }: { titulo: string; descricao: string })
   return (
     <header className="mb-5">
       {/* no celular a aba escolhida já diz o nome da seção: o título repetia */}
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] max-sm:sr-only">{titulo}</h3>
-      <p className="mt-0.5 text-[13px] text-muted">{descricao}</p>
+      <h3 className="text-destaque font-semibold tracking-[-0.01em] max-sm:sr-only">{titulo}</h3>
+      <p className="mt-0.5 text-corpo text-muted">{descricao}</p>
     </header>
   );
 }
@@ -86,10 +86,10 @@ function Linha({
         <Icone size={16} strokeWidth={1.75} />
       </span>
       <div className="min-w-0">
-        <Nome htmlFor={htmlFor} className="block text-[13px] font-medium">
+        <Nome htmlFor={htmlFor} className="block text-corpo font-medium">
           {titulo}
         </Nome>
-        {descricao && <p className="mt-0.5 text-[12px] text-muted">{descricao}</p>}
+        {descricao && <p className="mt-0.5 text-rotulo text-muted">{descricao}</p>}
       </div>
       {children && <div className="ajuste-controle">{children}</div>}
     </div>
@@ -219,7 +219,7 @@ export async function secoesConfig(tenantId: string, pagoAte: string | null) {
                       <div>
                         <label className="label" htmlFor="mp-token">Chave de acesso (Access Token)</label>
                         <input id="mp-token" name="token" type="password" required autoComplete="off" spellCheck={false} className="input num" placeholder="APP_USR-..." />
-                        <p className="mt-1 text-[13px] text-muted">Em mercadopago.com.br/developers, Credenciais de produção.</p>
+                        <p className="mt-1 text-corpo text-muted">Em mercadopago.com.br/developers, Credenciais de produção.</p>
                       </div>
                       <div>
                         <label className="label" htmlFor="mp-senha">Sua senha</label>
@@ -251,7 +251,7 @@ export async function secoesConfig(tenantId: string, pagoAte: string | null) {
           </ActionForm>
           {/* sem telefone, o cliente que errou o endereço não tem como falar com a loja */}
           {s.portalEnabled && !s.phone && (
-            <p className="rounded-lg bg-warn-soft px-4 py-3 text-[13px] text-warn-fg">
+            <p className="rounded-lg bg-warn-soft px-4 py-3 text-corpo text-warn-fg">
               Seu cliente não vê nenhum telefone da loja no site. Preencha o telefone em Empresa para ele poder ligar se errar o endereço.
             </p>
           )}
@@ -262,7 +262,7 @@ export async function secoesConfig(tenantId: string, pagoAte: string | null) {
                   <ExternalLink size={16} strokeWidth={1.75} />
                 </span>
                 {/* o link numa linha só (quebrado no meio da palavra parecia defeito); o inteiro vai no Copiar */}
-                <a href={l.url} target="_blank" rel="noreferrer" title={l.url} className="min-w-0 truncate text-[13px] text-accent underline">
+                <a href={l.url} target="_blank" rel="noreferrer" title={l.url} className="min-w-0 truncate text-corpo text-accent underline">
                   {l.url}
                 </a>
                 <div className="ajuste-controle flex flex-wrap gap-2">
@@ -309,8 +309,8 @@ export async function secoesConfig(tenantId: string, pagoAte: string | null) {
                 titulo={
                   <span className={b.active ? "" : "text-muted"}>
                     {b.name}
-                    {b.main && b.name.toLowerCase() !== "principal" && <span className="ml-2 text-[12px] font-normal text-muted">principal</span>}
-                    {!b.active && <span className="ml-2 text-[12px] font-normal text-muted">desativada</span>}
+                    {b.main && b.name.toLowerCase() !== "principal" && <span className="ml-2 text-rotulo font-normal text-muted">principal</span>}
+                    {!b.active && <span className="ml-2 text-rotulo font-normal text-muted">desativada</span>}
                   </span>
                 }
                 descricao={b.equipe === 1 ? "1 pessoa na equipe" : `${b.equipe} pessoas na equipe`}
