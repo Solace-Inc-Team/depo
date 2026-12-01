@@ -32,7 +32,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
     <main className="stagger mx-auto min-h-screen max-w-lg px-5 py-8">
       {/* o feixe de luz passa por trás do topo: um véu escuro, como o dos cartões, mantém o texto legível */}
       <header className="mb-6 rounded-2xl bg-bg/80 px-4 py-3 backdrop-blur-md">
-        <p className="text-corpo text-muted">Pedido pelo site</p>
+        <p className="text-[13px] text-muted">Pedido pelo site</p>
         <h1 className="h1">{t.name}</h1>
         {t.branchName && <p className="mt-0.5 font-medium">{t.branchName}</p>}
         <ContatoLoja phone={t.phone} address={t.address} />
@@ -42,7 +42,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
       ) : (
         <p className="panel p-4 text-muted">Nenhum produto disponível agora. Ligue para a loja.</p>
       )}
-      <p className="mt-8 text-corpo text-muted">
+      <p className="mt-8 text-[13px] text-muted">
         Usamos seu nome, telefone e endereço só para entregar o pedido e falar com você sobre ele. Eles ficam guardados neste aparelho para o próximo pedido. Veja a{" "}
         <Link href="/privacidade" className="underline">política de privacidade</Link>.
       </p>

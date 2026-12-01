@@ -49,7 +49,7 @@ export function MaisAcoes({ itens }: { itens: Item[] }) {
     } else if (e.key === "Tab") fechar(false);
   };
 
-  const classeItem = "flex min-h-10 w-full items-center rounded-md px-2.5 text-left text-corpo whitespace-nowrap outline-none hover:bg-subtle focus-visible:bg-subtle";
+  const classeItem = "flex min-h-10 w-full items-center rounded-md px-2.5 text-left text-[13px] whitespace-nowrap outline-none hover:bg-subtle focus-visible:bg-subtle";
 
   return (
     <div ref={raiz} className="mais-acoes relative">

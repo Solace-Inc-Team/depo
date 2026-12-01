@@ -148,22 +148,22 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
             <SemanaBarras semana={d.week} />
           </div>
           <div className="flex flex-col border-t border-line p-5 max-sm:border-r max-sm:p-4 sm:border-t-0">
-            <p className="text-muted max-sm:text-corpo">Dinheiro na rua<span className="max-sm:hidden"> agora</span></p>
+            <p className="text-muted max-sm:text-[13px]">Dinheiro na rua<span className="max-sm:hidden"> agora</span></p>
             <LiveNumber value={d.cashInStreet} cents className="text-[2rem] leading-tight font-semibold tracking-[-0.03em] max-sm:text-[1.375rem]" />
             {/* a linha de apoio logo embaixo do número, na mesma altura nos três cartões */}
-            <p className="mt-1 text-sm text-muted max-sm:text-rotulo">
+            <p className="mt-1 text-sm text-muted max-sm:text-[12px]">
               com {d.openShifts.length} {d.openShifts.length === 1 ? "entregador" : "entregadores"}
             </p>
             {/* com quem está o dinheiro: a mesma barra das formas de pagamento, um trecho por entregador */}
             <DivisaoPagamento className="mt-4 max-sm:hidden" partes={[...d.openShifts].sort((a, b) => b.expected - a.expected).map((s) => ({ rotulo: s.driverName, cents: s.expected }))} />
           </div>
           <div className="flex flex-col border-t border-line p-5 max-sm:p-4 sm:border-t-0">
-            <p className="text-muted max-sm:text-corpo">Fila agora</p>
+            <p className="text-muted max-sm:text-[13px]">Fila agora</p>
             <p className="num text-[2rem] leading-tight font-semibold tracking-[-0.03em] max-sm:text-[1.375rem]">
-              <LiveNumber value={d.pending} /> <span className="text-xl font-medium text-muted max-sm:text-destaque">aguardando</span>
+              <LiveNumber value={d.pending} /> <span className="text-xl font-medium text-muted max-sm:text-[15px]">aguardando</span>
             </p>
             {/* uma linha só: a barra com legenda repetia o número de cima ("Aguardando saída 11") */}
-            <p className="mt-1 text-sm text-muted max-sm:text-rotulo">{d.inRoute} em rota</p>
+            <p className="mt-1 text-sm text-muted max-sm:text-[12px]">{d.inRoute} em rota</p>
             {/* a coluna ficava com meia altura vazia ao lado das outras duas: aqui cabe há quanto tempo a fila espera */}
             <p className="mt-4 flex items-center gap-2 text-sm text-muted max-sm:hidden">
               <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${d.oldestWaitingMin == null ? "bg-ok" : "bg-warn"}`} />
@@ -240,16 +240,16 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
             </table>
           ) : (
             filtrado ? (
-              <Empty linha>Nenhum pedido {noDia}{entregador ? ` com ${entregador.name}` : ""}.</Empty>
+              <Empty>Nenhum pedido {noDia}{entregador ? ` com ${entregador.name}` : ""}.</Empty>
             ) : (
               // com fila de dias anteriores, "nenhum pedido" contradiria os números logo acima
               d.pending + d.inRoute > 0 ? (
-                <Empty linha>
+                <Empty>
                   Nenhum lançado hoje; {d.pending + d.inRoute} em aberto de antes.{" "}
                   <Link href="/pedidos" className="text-accent underline">Ver pedidos</Link>
                 </Empty>
               ) : (
-                <Empty linha>Nenhum pedido hoje. <Link href="/pedidos/novo" className="text-accent underline">Lançar o primeiro</Link></Empty>
+                <Empty>Nenhum pedido hoje. <Link href="/pedidos/novo" className="text-accent underline">Lançar o primeiro</Link></Empty>
               )
             )
           )}
@@ -277,7 +277,7 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
                 ))}
               </ul>
             ) : (
-              <Empty linha>Nenhum turno aberto. <Link href="/caixa" className="text-accent underline">Abrir turno</Link></Empty>
+              <Empty>Nenhum turno aberto. <Link href="/caixa" className="text-accent underline">Abrir turno</Link></Empty>
             )}
           </section>
 
@@ -310,7 +310,7 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
 
       {/* segurança da conta não é da operação do dia: fica num pé de página discreto, fora de "Precisa de atenção" */}
       {user.role === "dono" && !user.totpEnabled && (
-        <p className="mt-8 text-corpo text-muted">
+        <p className="mt-8 text-[13px] text-muted">
           Verificação em duas etapas desligada.{" "}
           <Link href="/senha" className="alvo text-accent underline underline-offset-2">Ativar</Link>
         </p>

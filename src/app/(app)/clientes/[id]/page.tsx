@@ -101,7 +101,7 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
           ["Último pedido", quando(ultimo)],
         ].map(([rotulo, valor]) => (
           <div key={rotulo} className="p-4">
-            <p className="text-corpo text-muted">{rotulo}</p>
+            <p className="text-[13px] text-muted">{rotulo}</p>
             <p className="num mt-0.5 text-lg font-semibold tracking-[-0.02em]">{valor}</p>
           </div>
         ))}
@@ -113,7 +113,7 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
               <div className="flex items-end justify-between gap-3 border-b border-line p-4">
                 <div>
                   <h2 className="h2">Fiado</h2>
-                  <p className="mt-0.5 text-corpo text-muted">{st.owed > 0 ? "Saldo devedor" : "Tudo pago"}</p>
+                  <p className="mt-0.5 text-[13px] text-muted">{st.owed > 0 ? "Saldo devedor" : "Tudo pago"}</p>
                 </div>
                 <Money cents={st.owed} className={`text-2xl font-semibold tracking-[-0.03em] ${st.owed > 0 ? "text-danger" : ""}`} />
               </div>
@@ -150,7 +150,7 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
               )}
               <ul>
                 {st.entries.map((e) => (
-                  <li key={e.id} className={`flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 text-corpo last:border-0 ${e.voidedAt ? "text-muted" : ""}`}>
+                  <li key={e.id} className={`flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 text-[13px] last:border-0 ${e.voidedAt ? "text-muted" : ""}`}>
                     <div className="min-w-0">
                       {e.kind === "compra" ? (
                         <Link href={`/pedidos/${e.id}`} className="alvo font-medium hover:underline">Compra #{e.number}</Link>

@@ -104,7 +104,7 @@ export function CadastroForm() {
       className="mt-7"
     >
       {/* o nome do passo e dois traços: onde está e quanto falta */}
-      <div className="mb-5 flex items-center gap-3 text-corpo text-muted">
+      <div className="mb-5 flex items-center gap-3 text-[13px] text-muted">
         <span className="whitespace-nowrap">
           <span className="font-medium text-fg">{passo === 1 ? "Você" : "Sua revenda"}</span>
           <span className="num"> · {passo} de 2</span>
@@ -141,7 +141,7 @@ export function CadastroForm() {
               className="input h-11"
             />
             {erro.email && (
-              <p id="email-erro" className="enter mt-1.5 text-corpo text-danger">
+              <p id="email-erro" className="enter mt-1.5 text-[13px] text-danger">
                 {erro.email} <Link href="/login" className="alvo font-medium underline underline-offset-2">Entrar</Link>
               </p>
             )}
@@ -201,11 +201,11 @@ export function CadastroForm() {
                 </label>
               ))}
             </div>
-            <p className="mt-1.5 text-corpo text-muted">Os produtos já entram cadastrados.</p>
+            <p className="mt-1.5 text-[13px] text-muted">Os produtos já entram cadastrados.</p>
           </div>
           {/* só robô preenche: fica fora da tela e fora do Tab */}
           <input name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
-          <label className="flex items-start gap-2.5 text-corpo text-muted">
+          <label className="flex items-start gap-2.5 text-[13px] text-muted">
             <Marcar name="agree" required aria-label="Aceito os Termos de uso e a Política de privacidade" className="mt-0.5" />
             <span>
               Li e aceito os <Link href="/termos" target="_blank" className="alvo font-medium text-fg underline underline-offset-2">Termos de uso</Link> e a{" "}
@@ -232,7 +232,7 @@ export function CadastroForm() {
         </button>
       </div>
       <Aparece quando={!!erro.geral} className="pt-3">
-        <p role="alert" className="text-corpo text-danger">{ultimo}</p>
+        <p role="alert" className="text-[13px] text-danger">{ultimo}</p>
       </Aparece>
     </form>
   );

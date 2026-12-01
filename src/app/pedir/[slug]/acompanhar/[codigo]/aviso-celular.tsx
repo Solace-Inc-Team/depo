@@ -89,7 +89,7 @@ export function AvisoNoCelular({ slug, codigo }: { slug: string; codigo: string 
   return (
     <div key={estado} className="enter mt-4">
       {estado === "ligado" ? (
-        <p className="flex items-center gap-2 text-corpo text-muted">
+        <p className="flex items-center gap-2 text-[13px] text-muted">
           <BellRing size={15} strokeWidth={1.75} className="text-ok" aria-hidden="true" />
           Avisaremos neste celular quando o pedido andar.
         </p>
@@ -99,7 +99,7 @@ export function AvisoNoCelular({ slug, codigo }: { slug: string; codigo: string 
             <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
             {estado === "pedindo" ? "Ligando os avisos…" : "Avisar quando sair para entrega"}
           </button>
-          {estado === "erro" && <p className="mt-2 text-corpo text-danger">{erro}</p>}
+          {estado === "erro" && <p className="mt-2 text-[13px] text-danger">{erro}</p>}
         </>
       )}
     </div>

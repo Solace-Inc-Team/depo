@@ -110,7 +110,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {selo && (
             <Link
               href="/assinatura"
-              className={`ml-auto flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-rotulo font-medium lg:hidden ${selo.alerta ? "border-warn-fg/40 text-warn-fg" : "border-line"}`}
+              className={`ml-auto flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium lg:hidden ${selo.alerta ? "border-warn-fg/40 text-warn-fg" : "border-line"}`}
             >
               <CreditCard size={14} strokeWidth={1.75} aria-hidden="true" className={selo.alerta ? "" : "text-accent"} />
               {selo.curta}
@@ -126,8 +126,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                   secoes={await secoesConfig(user.tenantId, user.pagoAte)}
                   rodape={
                     <>
-                      <p className="truncate text-rotulo font-medium text-fg">{user.tenantName}</p>
-                      <p className="text-rotulo text-muted">{user.pagoAte ? "Plano mensal" : "Sem mensalidade"}</p>
+                      <p className="truncate text-[12px] font-medium text-fg">{user.tenantName}</p>
+                      <p className="text-[12px] text-muted">{user.pagoAte ? "Plano mensal" : "Sem mensalidade"}</p>
                     </>
                   }
                   className="size-8 max-lg:hidden"
@@ -144,7 +144,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <SeletorFilial empresa={user.tenantName} atual={user.branchId} filiais={user.branches} />
           </div>
         ) : (
-          <p className="hidden truncate px-5 pb-5 text-corpo text-muted lg:block">
+          <p className="hidden truncate px-5 pb-5 text-[13px] text-muted lg:block">
             {user.tenantName}
             {/* a equipe vê a filial em que trabalha */}
             {user.branches.length > 1 && <span className="block truncate text-fg">{user.branchName}</span>}
@@ -157,10 +157,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           >
             <CreditCard size={16} strokeWidth={1.75} aria-hidden="true" className={`shrink-0 ${selo.alerta ? "text-warn-fg" : "text-accent"}`} />
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block text-corpo font-medium">{selo.titulo}</span>
-              <span className={`block text-rotulo ${selo.alerta ? "text-warn-fg" : "text-muted"}`}>{selo.linha}</span>
+              <span className="block text-[13px] font-medium">{selo.titulo}</span>
+              <span className={`block text-[12px] ${selo.alerta ? "text-warn-fg" : "text-muted"}`}>{selo.linha}</span>
             </span>
-            <span className="shrink-0 text-corpo font-medium text-accent">{selo.acao}</span>
+            <span className="shrink-0 text-[13px] font-medium text-accent">{selo.acao}</span>
           </Link>
         )}
         {/* o menu lateral é do computador; no celular e no tablet a navegação é a barra de baixo (NavInferior) */}
@@ -173,7 +173,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </span>
           {/* o primeiro nome: com Ajuda, senha e Sair ao lado, o nome inteiro quebraria no meio */}
           <div className="min-w-0 flex-1 leading-tight" title={user.name}>
-            <p className="truncate text-corpo font-medium">{user.name.split(" ")[0]}</p>
+            <p className="truncate text-[13px] font-medium">{user.name.split(" ")[0]}</p>
             <p className="text-xs text-muted">{roleLabel[user.role]}</p>
           </div>
           <Dicas className="-mr-1.5 flex shrink-0">

@@ -316,7 +316,7 @@ export function ActionForm({
             id={erroId}
             role="alert"
             data-saindo={aviso.saindo || undefined}
-            className="erro-form erro-form-acao col-span-full mt-2 basis-full rounded-lg border border-line bg-subtle p-3 text-corpo font-medium"
+            className="erro-form erro-form-acao col-span-full mt-2 basis-full rounded-lg border border-line bg-subtle p-3 text-[13px] font-medium"
           >
             <p className="flex items-start gap-2">
               <Info size={16} strokeWidth={2} className="mt-px shrink-0 text-muted" aria-hidden="true" />
@@ -333,7 +333,7 @@ export function ActionForm({
             id={erroId}
             role="alert"
             data-saindo={aviso.saindo || undefined}
-            className="erro-form col-span-full mt-2 flex basis-full items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-corpo font-medium text-danger"
+            className="erro-form col-span-full mt-2 flex basis-full items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger"
           >
             <CircleAlert size={16} strokeWidth={2} className="mt-px shrink-0" aria-hidden="true" />
             {error ?? ultimoErro}
@@ -479,7 +479,7 @@ export function Toaster() {
           key={current.id}
           data-leaving={current.leaving || undefined}
           data-depth={profundidade(current)}
-          className="toast flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-corpo font-medium shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
+          className="toast flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-[13px] font-medium shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
         >
           {current.aviso ? (
             <CircleAlert size={16} strokeWidth={2} className="shrink-0 text-warn" aria-hidden="true" />

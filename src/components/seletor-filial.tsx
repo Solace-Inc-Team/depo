@@ -119,18 +119,18 @@ export function SeletorFilial({ empresa, atual, filiais }: { empresa: string; at
         className="seletor-filial group flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left hover:bg-subtle aria-expanded:bg-subtle"
       >
         {/* inicial da filial: dá um rosto a cada uma e muda junto quando troca */}
-        <span aria-hidden="true" key={mostrada} className="filial-inicial grid size-7 shrink-0 place-items-center rounded-md bg-marca/15 text-rotulo font-semibold text-marca">
+        <span aria-hidden="true" key={mostrada} className="filial-inicial grid size-7 shrink-0 place-items-center rounded-md bg-marca/15 text-[12px] font-semibold text-marca">
           {nome.charAt(0).toUpperCase()}
         </span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate text-rotulo text-muted">{empresa}</span>
-          <span ref={nomeRef} className={`block truncate text-corpo font-medium ${trocando ? "filial-trocando" : ""}`}>{nome}</span>
+          <span className="block truncate text-[12px] text-muted">{empresa}</span>
+          <span ref={nomeRef} className={`block truncate text-[13px] font-medium ${trocando ? "filial-trocando" : ""}`}>{nome}</span>
         </span>
         <ChevronsUpDown aria-hidden="true" size={14} strokeWidth={1.75} className="shrink-0 text-muted transition-colors group-hover:text-fg" />
       </button>
 
       <Aparece quando={falhou}>
-        <p role="alert" className="px-2.5 pt-1 text-rotulo text-danger">{erro}</p>
+        <p role="alert" className="px-2.5 pt-1 text-[12px] text-danger">{erro}</p>
       </Aparece>
 
       {menu.montado && (
@@ -143,7 +143,7 @@ export function SeletorFilial({ empresa, atual, filiais }: { empresa: string; at
           onKeyDown={navegar}
           className="popover popover-left absolute top-full right-0 left-0 z-30 mt-1.5 rounded-lg border border-line bg-surface p-1 shadow-[0_12px_32px_rgb(0_0_0/0.18)]"
         >
-          <p className="px-2.5 pt-1.5 pb-1 text-rotulo text-muted">Filiais</p>
+          <p className="px-2.5 pt-1.5 pb-1 text-[12px] text-muted">Filiais</p>
           {filiais.map((f, i) => {
             const essa = f.id === mostrada;
             return (
@@ -157,7 +157,7 @@ export function SeletorFilial({ empresa, atual, filiais }: { empresa: string; at
                 aria-checked={essa}
                 tabIndex={-1}
                 onClick={() => escolher(f.id)}
-                className="flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-corpo outline-none hover:bg-subtle focus-visible:bg-subtle"
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] outline-none hover:bg-subtle focus-visible:bg-subtle"
               >
                 <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded bg-subtle text-[11px] font-semibold text-muted">
                   {f.name.charAt(0).toUpperCase()}
@@ -176,7 +176,7 @@ export function SeletorFilial({ empresa, atual, filiais }: { empresa: string; at
             role="menuitem"
             tabIndex={-1}
             onClick={() => fechar(false)}
-            className="flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-corpo text-muted outline-none hover:bg-subtle hover:text-fg focus-visible:bg-subtle"
+            className="flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted outline-none hover:bg-subtle hover:text-fg focus-visible:bg-subtle"
           >
             <Settings aria-hidden="true" size={14} strokeWidth={1.75} className="mx-[3px] shrink-0" />
             Gerenciar filiais

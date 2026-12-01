@@ -64,7 +64,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
                     </a>
                   )}
                   {/* no celular não cabe a coluna da direita: o mesmo resumo desce para baixo do telefone */}
-                  <p className="text-rotulo text-muted sm:hidden">
+                  <p className="text-[12px] text-muted sm:hidden">
                     {ultimoPedido(c.ultimoPedido)}
                     {deve.has(c.id) && (
                       <span className="text-warn-fg">
@@ -75,7 +75,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-4">
-                  <div className="hidden text-right text-corpo sm:block">
+                  <div className="hidden text-right text-[13px] sm:block">
                     <p className="text-muted">{ultimoPedido(c.ultimoPedido)}</p>
                     {deve.has(c.id) && (
                       <p className="text-warn-fg">
@@ -84,7 +84,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
                     )}
                   </div>
                   {/* um botão de verdade: o "+" solto parecia "adicionar cliente" */}
-                  <Link href={`/pedidos/novo?cliente=${c.id}`} aria-label={`Novo pedido para ${c.name}`} className="acoes-linha btn btn-sm tap relative gap-1.5 max-sm:min-w-11 max-sm:justify-center">
+                  <Link href={`/pedidos/novo?cliente=${c.id}`} aria-label={`Novo pedido para ${c.name}`} className="btn btn-sm tap relative gap-1.5 max-sm:min-w-11 max-sm:justify-center">
                     <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span className="max-sm:hidden">Novo pedido</span>
                   </Link>

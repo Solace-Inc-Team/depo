@@ -246,7 +246,7 @@ export function PortalForm({
             <section className="panel space-y-3 p-4">
               <div>
                 <h2 className="h2">Olá de novo, {primeiroNome}</h2>
-                {repetivel.length > 0 && <p className="mt-1 text-corpo text-muted">Último pedido: {resumoRepetir}</p>}
+                {repetivel.length > 0 && <p className="mt-1 text-[13px] text-muted">Último pedido: {resumoRepetir}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 {repetivel.length > 0 && (
@@ -261,7 +261,7 @@ export function PortalForm({
                 )}
               </div>
               {/* aparelho de outra pessoa: apaga o que ficou guardado aqui */}
-              <button type="button" className="btn h-11 text-corpo" onClick={esquecer}>
+              <button type="button" className="btn h-11 text-[13px]" onClick={esquecer}>
                 Não sou {primeiroNome}
               </button>
             </section>
@@ -291,7 +291,7 @@ export function PortalForm({
                   </div>
                   {/* chegou ao que tem na loja: o + para, e a pessoa sabe por quê */}
                   <Aparece quando={noMaximo}>
-                    <p className="mt-1 text-corpo text-muted">Só temos {p.disponivel} agora.</p>
+                    <p className="mt-1 text-[13px] text-muted">Só temos {p.disponivel} agora.</p>
                   </Aparece>
                   <Aparece quando={n > 0 && p.returnable}>
                     <label className="mt-2 flex min-h-11 items-center gap-2 text-sm">
@@ -366,7 +366,7 @@ export function PortalForm({
         </section>
 
         {result?.error && (
-          <p ref={errorRef} id="portal-erro" role="alert" className="erro-form flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-corpo font-medium text-danger">
+          <p ref={errorRef} id="portal-erro" role="alert" className="erro-form flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger">
             <CircleAlert size={16} strokeWidth={2} className="mt-px shrink-0" aria-hidden="true" />
             {result.error}
           </p>
@@ -377,12 +377,12 @@ export function PortalForm({
             <span className="font-semibold">Total</span>
             <LiveNumber value={total} cents className="text-3xl font-semibold" />
           </p>
-          <p className="mt-1 text-corpo text-muted">Taxa de entrega, se houver, é combinada pela loja. Até 20 unidades de cada produto pelo site.</p>
+          <p className="mt-1 text-[13px] text-muted">Taxa de entrega, se houver, é combinada pela loja. Até 20 unidades de cada produto pelo site.</p>
           <button className="btn btn-primary mt-4 h-12 w-full text-lg" disabled={!items.length || pending}>
             {pending ? "Enviando…" : "Fazer pedido"}
           </button>
           <Aparece quando={!items.length}>
-            <p className="pt-2 text-center text-corpo text-muted">Escolha ao menos um produto acima.</p>
+            <p className="pt-2 text-center text-[13px] text-muted">Escolha ao menos um produto acima.</p>
           </Aparece>
         </div>
       </fieldset>
@@ -391,7 +391,7 @@ export function PortalForm({
       {barra.montado && (
         <div data-saindo={barra.saindo || undefined} className="barra-pedido barra-sobe fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-bg/95 px-4 pt-3 backdrop-blur sm:hidden">
           <div className="min-w-0 flex-1">
-            <p className="text-corpo text-muted">
+            <p className="text-[13px] text-muted">
               {unidades} {unidades === 1 ? "item" : "itens"}
             </p>
             <LiveNumber value={total} cents className="text-xl font-semibold" />
@@ -478,7 +478,7 @@ function Done({
       {/* errou algo: o caminho é falar com a loja, que ajusta o pedido */}
       {loja.phone && (
         <div className="space-y-2 border-t border-line pt-4">
-          <p className="text-corpo text-muted">Errou o endereço ou quer mudar algo? Fale com a loja.</p>
+          <p className="text-[13px] text-muted">Errou o endereço ou quer mudar algo? Fale com a loja.</p>
           <div className="flex flex-wrap gap-2">
             <a href={`tel:+55${loja.phone.replace(/\D/g, "")}`} className="btn h-11 flex-1">
               <Phone size={16} strokeWidth={1.75} aria-hidden="true" /> Ligar
@@ -496,9 +496,9 @@ function Done({
           <p className="font-semibold">Pague com Pix</p>
           {/* SVG gerado no próprio navegador a partir do código Pix */}
           {qr && <div className="w-fit rounded-md bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} />}
-          <p className="num rounded-md bg-subtle p-2 text-rotulo break-all">{pix}</p>
+          <p className="num rounded-md bg-subtle p-2 text-[12px] break-all">{pix}</p>
           <CopyButton text={pix} />
-          <p className="text-corpo text-muted">Copie o código e cole no app do seu banco, na opção Pix copia e cola.</p>
+          <p className="text-[13px] text-muted">Copie o código e cole no app do seu banco, na opção Pix copia e cola.</p>
         </div>
       )}
     </section>

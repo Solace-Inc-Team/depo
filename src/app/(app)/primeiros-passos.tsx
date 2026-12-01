@@ -36,7 +36,7 @@ export function PrimeirosPassos({ feito, testeAte }: { feito: Feito; testeAte?: 
           <h2 id="primeiros-passos" className="h2">Primeiros passos</h2>
           {testeAte && (
             // no celular o prazo já está na pílula do topo
-            <p className="mt-0.5 text-corpo text-muted max-sm:hidden">
+            <p className="mt-0.5 text-[13px] text-muted max-sm:hidden">
               Teste grátis até {dataBR(testeAte)}. Depois, {formatBRL(PLANO.mensalCents)} por mês.{" "}
               <Link href="/assinatura" className="alvo font-medium text-fg hover:underline">Ver o plano</Link>
             </p>
@@ -62,7 +62,7 @@ export function PrimeirosPassos({ feito, testeAte }: { feito: Feito; testeAte?: 
               <div className="passo-linha flex items-start gap-3 border-b border-line px-4 py-3">
               <span
                 aria-hidden="true"
-                className={`num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-rotulo font-semibold ${
+                className={`num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${
                   ok ? "bg-ok-soft text-ok" : atual ? "bg-fg text-bg" : "border border-line text-muted"
                 }`}
               >
@@ -84,7 +84,7 @@ export function PrimeirosPassos({ feito, testeAte }: { feito: Feito; testeAte?: 
                 )}
               </div>
               {atual ? (
-                <Link href={p.href} className="btn btn-primary hidden h-8 shrink-0 text-corpo sm:inline-flex">
+                <Link href={p.href} className="btn btn-primary hidden h-8 shrink-0 text-[13px] sm:inline-flex">
                   {p.acao}
                 </Link>
               ) : (
@@ -105,7 +105,7 @@ export function PrimeirosPassos({ feito, testeAte }: { feito: Feito; testeAte?: 
         type="button"
         aria-expanded={todos}
         onClick={() => setTodos((t) => !t)}
-        className="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-line text-corpo text-muted sm:hidden"
+        className="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-line text-[13px] text-muted sm:hidden"
       >
         {todos ? "Mostrar só o próximo passo" : `Ver os ${passos.length} passos`}
         <ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" className={`transition-transform duration-200 ${todos ? "rotate-180" : ""}`} />

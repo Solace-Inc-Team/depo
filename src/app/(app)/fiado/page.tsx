@@ -23,11 +23,11 @@ export default async function Fiado() {
       {debtors.length > 0 && (
       <section className="panel mb-6 grid sm:grid-cols-2 sm:divide-x sm:divide-line">
         <div className="p-5">
-          <p className="text-corpo text-muted">A receber</p>
+          <p className="text-[13px] text-muted">A receber</p>
           <Money cents={total} className="mt-1 block text-[2rem] leading-tight font-semibold tracking-[-0.03em]" />
         </div>
         <div className="border-t border-line p-5 sm:border-t-0">
-          <p className="text-corpo text-muted">Clientes devendo</p>
+          <p className="text-[13px] text-muted">Clientes devendo</p>
           <p className="num mt-1 text-[2rem] leading-tight font-semibold tracking-[-0.03em]">{debtors.length}</p>
         </div>
       </section>
@@ -53,7 +53,7 @@ export default async function Fiado() {
                   <tr key={d.id}>
                     <td>
                       <Link href={`/clientes/${d.id}`} className="font-medium hover:underline">{d.name}</Link>
-                      {d.phone && <p className="text-corpo text-muted">{d.phone}</p>}
+                      {d.phone && <p className="text-[13px] text-muted">{d.phone}</p>}
                     </td>
                     <td data-rotulo="Deve desde" className={age > 30 ? "font-medium text-warn-fg" : "text-muted"}>
                       {age === 0 ? "hoje" : `há ${age} ${age === 1 ? "dia" : "dias"}`}
@@ -66,13 +66,13 @@ export default async function Fiado() {
                           const zap = linkWhatsApp(d.phone, mensagemFiado({ cliente: d.name, loja: settings.name, devendoCents: d.owed, pixKey: settings.pixKey }));
                           return (
                             zap && (
-                              <a href={zap} target="_blank" rel="noopener noreferrer" className="btn tap text-corpo fino:h-8" aria-label={`Cobrar ${d.name} no WhatsApp`}>
+                              <a href={zap} target="_blank" rel="noopener noreferrer" className="btn tap text-[13px] fino:h-8" aria-label={`Cobrar ${d.name} no WhatsApp`}>
                                 <MessageCircle size={14} strokeWidth={1.75} aria-hidden="true" /> Cobrar
                               </a>
                             )
                           );
                         })()}
-                        <Link href={`/clientes/${d.id}#receber`} className="btn tap text-corpo fino:h-8">Receber</Link>
+                        <Link href={`/clientes/${d.id}#receber`} className="btn tap text-[13px] fino:h-8">Receber</Link>
                       </span>
                     </td>
                   </tr>

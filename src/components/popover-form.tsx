@@ -100,7 +100,7 @@ export function PopoverForm({
         confirm={confirm}
         className={`popover ${align === "left" ? "popover-left" : ""} fixed z-40 flex w-64 flex-col gap-2 rounded-lg border border-line bg-surface p-3 text-left shadow-[0_8px_30px_rgb(0_0_0/0.12)]`}
       >
-        {titulo && <p className="text-corpo font-medium">{titulo}</p>}
+        {titulo && <p className="text-[13px] font-medium">{titulo}</p>}
         {children}
         <button className={`btn ${danger ? "btn-danger" : "btn-primary"}`}>{submit}</button>
       </ActionForm>

@@ -47,7 +47,7 @@ function ItemMenu({ href, label, on, selo }: { href: string; label: string; on: 
     <Link
       href={href}
       aria-current={on ? "page" : undefined}
-      className={`flex h-11 shrink-0 items-center gap-2.5 lg:h-8 lg:[@media(max-height:640px)]:h-7 rounded-md px-2 text-corpo font-medium transition-colors ${
+      className={`flex h-11 shrink-0 items-center gap-2.5 lg:h-8 lg:[@media(max-height:640px)]:h-7 rounded-md px-2 text-[13px] font-medium transition-colors ${
         on ? "bg-subtle text-fg" : "text-muted hover:bg-subtle/70 hover:text-fg"
       }`}
     >

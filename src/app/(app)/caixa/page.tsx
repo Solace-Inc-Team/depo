@@ -63,7 +63,7 @@ export default async function Caixa() {
                     <p className="text-sm text-muted">Deve apresentar</p>
                     <Money cents={s.expected} className="text-2xl font-semibold" />
                   </div>
-                  <Link href={`/caixa/${s.id}`} className="btn">{canSettle ? "Fazer acerto" : "Ver turno"}</Link>
+                  <Link href={`/caixa/${s.id}`} className="btn btn-primary">{canSettle ? "Fazer acerto" : "Ver turno"}</Link>
                 </div>
               </li>
             ))}
@@ -111,7 +111,7 @@ export default async function Caixa() {
                       {s.pending && <span className="ml-2 rounded bg-danger-soft px-1.5 py-0.5 text-xs font-semibold text-danger">pendente</span>}
                     </span>
                   </span>
-                  <span className="mt-1 block text-corpo text-muted">
+                  <span className="mt-1 block text-[13px] text-muted">
                     {fmtQuando(s.closedAt)}, esperado <Money cents={s.expectedCashCents ?? 0} />, contado <Money cents={s.countedCashCents ?? 0} />
                   </span>
                 </Link>
@@ -141,7 +141,7 @@ export default async function Caixa() {
           </div>
           </>
         ) : (
-          <Empty linha>Nenhum acerto fechado ainda.</Empty>
+          <Empty>Nenhum acerto fechado ainda.</Empty>
         )}
       </section>
     </>

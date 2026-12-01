@@ -58,10 +58,10 @@ export default async function Entregador() {
         ) : (
           <>
             <section className="panel mt-3 p-5" aria-label="Seu caixa">
-              <p className="text-corpo text-muted">Dinheiro que você deve ter agora</p>
+              <p className="text-[13px] text-muted">Dinheiro que você deve ter agora</p>
               <LiveNumber value={s.expected} cents className="mt-1 text-[2.75rem] leading-none font-semibold tracking-[-0.035em]" />
               {/* a conta em linhas, como num recibo: em texto corrido era difícil de ler na rua */}
-              <dl className="mt-4 space-y-1 border-t border-line pt-3 text-corpo">
+              <dl className="mt-4 space-y-1 border-t border-line pt-3 text-[13px]">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted">Troco</dt>
                   <dd><Money cents={s.openingCashCents} /></dd>
@@ -104,7 +104,7 @@ export default async function Entregador() {
                             {o.customerAddress}
                           </a>
                         )}
-                        {o.customerReference && <p className="mt-0.5 pl-6 text-corpo text-muted">{o.customerReference}</p>}
+                        {o.customerReference && <p className="mt-0.5 pl-6 text-[13px] text-muted">{o.customerReference}</p>}
                         {o.customerPhone && (
                           <a href={`tel:${o.customerPhone.replace(/[^\d+]/g, "")}`} className="flex min-h-11 items-center gap-2 text-accent">
                             <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -123,7 +123,7 @@ export default async function Entregador() {
                           <span>
                             Cobrar em {paymentLabel[o.paymentMethod].toLowerCase()}
                             {o.cashPartCents > 0 && (
-                              <span className="mt-1 block text-destaque font-semibold">
+                              <span className="mt-1 block text-[15px] font-semibold">
                                 <Money cents={o.cashPartCents} /> em dinheiro + <Money cents={o.totalCents - o.cashPartCents} /> no {paymentLabel[o.paymentMethod].toLowerCase()}
                               </span>
                             )}
@@ -141,7 +141,7 @@ export default async function Entregador() {
                             <summary className="btn tap cursor-pointer list-none">Mostrar QR do Pix para o cliente</summary>
                             <div className="mt-2">
                               <PixBox code={pixes.get(o.id)!.codigo} size={200} />
-                              <p className="mt-2 text-corpo"><TextoQueTroca texto="Esperando o cliente pagar" brilho /></p>
+                              <p className="mt-2 text-[13px]"><TextoQueTroca texto="Esperando o cliente pagar" brilho /></p>
                             </div>
                           </details>
                         )}
@@ -184,7 +184,7 @@ export default async function Entregador() {
 
       {/* o que se ajusta uma vez fica no pé, longe do trabalho */}
       {/* no app instalado no iPhone o rodapé fica acima da barra de gestos */}
-      <footer className="flex items-center justify-center gap-2 border-t border-line px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-corpo text-muted">
+      <footer className="flex items-center justify-center gap-2 border-t border-line px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-[13px] text-muted">
         <Link href="/senha" className="tap rounded-md px-2 hover:text-fg">Trocar senha</Link>
         <span aria-hidden="true">·</span>
         <TemaBotao className="size-11" />

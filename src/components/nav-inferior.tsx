@@ -236,10 +236,10 @@ export function NavInferior({
           {/* a alça diz que é uma gaveta; quem é e de qual empresa fica no alto, como no rodapé lateral do computador */}
           <span aria-hidden="true" className="gaveta-alca" />
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-corpo font-semibold">{usuario.iniciais}</span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-[13px] font-semibold">{usuario.iniciais}</span>
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate font-medium">{usuario.nome}</p>
-              <p className="truncate text-corpo text-muted">
+              <p className="truncate text-[13px] text-muted">
                 {usuario.papel} · {usuario.empresa}
               </p>
             </div>
@@ -250,7 +250,7 @@ export function NavInferior({
 
           {mais.map((g) => (
             <section key={g.titulo} className="mt-5">
-              <h2 className="mb-2 text-rotulo font-medium text-muted">{g.titulo}</h2>
+              <h2 className="mb-2 text-[12px] font-medium text-muted">{g.titulo}</h2>
               <ul className="grid grid-cols-4 gap-2">
                 {g.links.map((l) => {
                   const Icone = icones[l.href] ?? LayoutGrid;

@@ -24,9 +24,9 @@ export async function ClientesSumidos({ tenantId, filial, loja }: { tenantId: st
         <span>
           Pararam de comprar
           {/* a lista olha o ritmo de cada cliente até hoje: o período escolhido no topo não muda nada aqui */}
-          <span className="block text-corpo font-normal text-muted">Não depende do período escolhido acima</span>
+          <span className="block text-[13px] font-normal text-muted">Não depende do período escolhido acima</span>
         </span>
-        <span className="text-corpo font-normal text-muted">{lista.length}</span>
+        <span className="text-[13px] font-normal text-muted">{lista.length}</span>
       </h2>
       <ul>
         {lista.slice(0, LIMITE).map((c) => {
@@ -37,7 +37,7 @@ export async function ClientesSumidos({ tenantId, filial, loja }: { tenantId: st
                 <Link href={`/clientes/${c.id}`} className="alvo font-medium hover:text-accent">
                   {c.nome}
                 </Link>
-                <p className="text-corpo text-muted">
+                <p className="text-[13px] text-muted">
                   Comprava a cada {c.s!.intervalo} {c.s!.intervalo === 1 ? "dia" : "dias"}, está há {c.s!.semComprar} {c.s!.semComprar === 1 ? "dia" : "dias"} sem comprar.{" "}
                   <Money cents={c.totalCents} /> no total.
                 </p>
@@ -57,7 +57,7 @@ export async function ClientesSumidos({ tenantId, filial, loja }: { tenantId: st
         })}
       </ul>
       {lista.length > LIMITE && (
-        <p className="border-t border-line px-4 py-3 text-corpo text-muted">E mais {lista.length - LIMITE}, com menos compras no total.</p>
+        <p className="border-t border-line px-4 py-3 text-[13px] text-muted">E mais {lista.length - LIMITE}, com menos compras no total.</p>
       )}
     </section>
   );

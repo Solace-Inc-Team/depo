@@ -26,7 +26,7 @@ export function AcessoCampos() {
             <Marcar name="semAcesso" value="true" checked={semCelular} onChange={(e) => setSemCelular(e.target.checked)} className="mt-1" />
             <span>
               Trabalha sem celular
-              <span className="block text-corpo text-muted">Não entra no sistema; sai com a folha da rota.</span>
+              <span className="block text-[13px] text-muted">Não entra no sistema; sai com a folha da rota.</span>
             </span>
           </label>
         </div>
