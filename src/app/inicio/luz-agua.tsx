@@ -62,7 +62,9 @@ void main() {
   float poca = (exp(-pf.x * pf.x * 55.0 - pf.y * pf.y * 900.0) * 0.4 + exp(-pf.x * pf.x * 420.0 - pf.y * pf.y * 5000.0) * 0.5) * foco * (1.0 - estreito)
     // o foco bate no produto: some antes do canto em vez de vazar para fora dele
     * smoothstep(lados.x, lados.x + 0.05, uv.x) * smoothstep(lados.y, lados.y - 0.05, uv.x);
-  float v = (janela + raios + veu + poca) * acima;
+  // no celular o título fica logo abaixo da gota: a luz se apaga antes dele, para o texto ficar no escuro
+  float alto = mix(1.0, smoothstep(gota.y - 0.12, gota.y + 0.03, uv.y), estreito);
+  float v = (janela + raios + veu + poca) * acima * alto;
   cor = vec4(rampa(clamp(v, 0.0, 1.0)) * v, 1.0);
 }`;
 
@@ -318,7 +320,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         // no celular, pequena no canto de cima, entre o cabeçalho e o título
         const estreito = el.clientWidth < 640;
         g.cx = (estreito ? 0.78 : 0.75) * w;
-        g.cy = h - (estreito ? 112 : (72 + topo) / 2) * dpr;
+        g.cy = h - (estreito ? 96 : (72 + topo) / 2) * dpr;
         g.esc = (estreito ? 24 : Math.min(140, Math.max(90, (topo - 80) / 3.6))) * dpr;
         ultimo = 0;
         pede();

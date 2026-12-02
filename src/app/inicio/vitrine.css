@@ -583,6 +583,8 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    /* cada card com a altura dele: esticados até o mais alto, sobrava um vão entre o texto e a tela */
+    align-items: flex-start;
   }
   .mz-trilho::-webkit-scrollbar {
     display: none;

@@ -1191,14 +1191,16 @@ body[data-confirmando] .deliver-btn {
   position: absolute;
   inset: 0 0 -1px;
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  /* opaco o bastante para o texto que passa por baixo virar cor, e não letra legível atrás do logo */
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px) saturate(1.4);
 }
 @supports (animation-timeline: scroll()) {
   .site-header::before {
     animation: fade-in linear both;
-    animation-timeline: scroll();
+    /* root: com o "nearest" o fundo ficava em 0 na página toda e o texto aparecia por trás do logo */
+    animation-timeline: scroll(root);
     animation-range: 0 80px;
   }
   /* títulos das seções: o mesmo "Texts reveal" da chegada (12px, desfoque de 3px), puxado pela rolagem */

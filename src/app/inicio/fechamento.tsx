@@ -47,9 +47,11 @@ export function PrecoPerguntas() {
         </Peca>
       </div>
 
-      <div id="perguntas" className="scroll-mt-24">
+      {/* ao lado do preço, o rótulo desce o recuo do cartão para os dois começarem na mesma linha, e o título
+          fica menor que o preço, que é quem manda aqui */}
+      <div id="perguntas" className="scroll-mt-24 lg:pt-[25px]">
         <p className="text-[13px] font-medium text-accent">Perguntas</p>
-        <h2 className="mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem]">O que todo dono pergunta.</h2>
+        <h2 className="mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem] lg:text-[1.75rem]">O que todo dono pergunta.</h2>
         <div className="mt-6 border-t border-line">
           {perguntas.map(([q, a]) => (
             <details key={q} name="perguntas" className="pergunta border-b border-line">
@@ -77,7 +79,7 @@ export function Fechamento() {
               Feche o dia sabendo de tudo.
             </h2>
             <p className="mt-5 max-w-[30rem] text-[16px] text-muted sm:text-[18px]">Do primeiro pedido da manhã ao acerto da noite.</p>
-            <div className="mt-8 grid max-w-xs gap-3 sm:flex sm:max-w-none">
+            <div className="mt-8 grid gap-3 sm:flex">
               <Link href="/cadastro" className="btn btn-primary h-11 justify-center px-5 text-[15px]">
                 Criar conta <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
