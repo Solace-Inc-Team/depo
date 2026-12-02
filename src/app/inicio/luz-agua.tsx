@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { MAX_ORBITA, ORBITA, criaOrbita } from "./orbita";
 
 // A superfície da água vista de baixo. Mesmo método da abertura da Raycast (uma cena de luz simples desenhada
 // em baixa resolução e depois vista através de um material físico), com o material trocado por água.
@@ -9,7 +10,8 @@ import { useEffect, useRef } from "react";
 // Passo 2, tela cheia: perto da superfície a onda desvia a luz (com um leve prisma nas bordas) e desenha
 // cáusticas finas; mais para baixo a água fica parada e lisa. Granulado só nos tons médios e um pontilhado
 // invisível contra faixas no degradê. Um azul só.
-// WebGL2 puro, sem biblioteca: são dois shaders de tela cheia, que é tudo o que este efeito precisa.
+// Passo 3, por cima: a gota d'água à direita, que explode em órbita e vira galão e botijão (orbita.ts).
+// WebGL2 puro, sem biblioteca: são três shaders de tela cheia, que é tudo o que este efeito precisa.
 
 const VERT = `#version 300 es
 in vec2 p; out vec2 uv;
@@ -130,7 +132,12 @@ function programa(gl: WebGL2RenderingContext, frag: string) {
   gl.bindAttribLocation(p, 0, "p");
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "programa");
-  const u = (n: string) => gl.getUniformLocation(p, n);
+  // o endereço de cada uniform é pedido uma vez só; perguntar a cada quadro custa uma ida ao driver
+  const locais = new Map<string, WebGLUniformLocation | null>();
+  const u = (n: string) => {
+    if (!locais.has(n)) locais.set(n, gl.getUniformLocation(p, n));
+    return locais.get(n)!;
+  };
   return { p, u };
 }
 
@@ -155,7 +162,11 @@ export function LuzAgua({ className = "" }: { className?: string }) {
 
     let parar = () => {};
     try {
-      const luz = programa(gl, LUZ), agua = programa(gl, AGUA);
+      const luz = programa(gl, LUZ), agua = programa(gl, AGUA), go = programa(gl, ORBITA);
+      // a gota: o roteiro e o que vai para o shader a cada quadro (gotinhas, o rastro de cada uma e as sementes)
+      const orb = criaOrbita();
+      const posO = new Float32Array(MAX_ORBITA * 4), rab1 = new Float32Array(MAX_ORBITA * 4), rab2 = new Float32Array(MAX_ORBITA * 4), sem = new Float32Array(MAX_ORBITA * 4);
+      let mudando = false;
       const vb = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, vb);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -167,6 +178,19 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const tex = gl.createTexture();
       const fb = gl.createFramebuffer();
       let lw = 0, lh = 0;
+      // a cena (luz e água) desenhada numa textura, para a gota refratar
+      const texCena = gl.createTexture();
+      const fbCena = gl.createFramebuffer();
+      const alocaCena = (w: number, h: number) => {
+        gl.bindTexture(gl.TEXTURE_2D, texCena);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbCena);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texCena, 0);
+      };
       const alocaLuz = (w: number, h: number) => {
         lw = Math.max(1, Math.round(w / 2));
         lh = Math.max(1, Math.round(h / 2));
@@ -184,11 +208,14 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const menos = matchMedia("(prefers-reduced-motion: reduce)");
       const ponteiro = { x: 0, y: 0 };
       const mx = { v: 0, vel: 0 }, my = { v: 0, vel: 0 };
-      let w = 0, h = 0, alvoY = 0.4, naTela = false, quadro = 0, ultimo = 0, andou = 0, pronto = false;
+      let w = 0, h = 0, alvoY = 0.4, naTela = false, quadro = 0, ultimo = 0, andou = 0, pronto = false, dpr = 1;
+      // onde fica a gota (pixels da tela, de baixo para cima) e quantos pixels vale uma unidade dela
+      const g = { cx: 0, cy: 0, esc: 1 };
 
       const desenha = (agora: number) => {
         quadro = 0;
-        const anima = naTela && !document.hidden && !menos.matches && andou < 200;
+        // a transformação em curso termina mesmo depois dos 200 s, para a cena não parar no meio
+        const anima = naTela && !document.hidden && !menos.matches && (andou < 200 || mudando);
         const dt = ultimo && anima ? Math.min((agora - ultimo) / 1000, 0.1) : 0;
         ultimo = agora;
         andou += dt;
@@ -205,7 +232,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform2f(luz.u("alvo"), 0.5, alvoY);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbCena);
         gl.viewport(0, 0, w, h);
         gl.useProgram(agua.p);
         gl.activeTexture(gl.TEXTURE0);
@@ -214,8 +241,30 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform2f(agua.u("res"), w, h);
         gl.uniform1f(agua.u("t"), t);
         gl.uniform3f(agua.u("fundo"), fundo[0], fundo[1], fundo[2]);
-        gl.uniform1f(agua.u("forca"), 22 * (w / el.clientWidth));
-        gl.uniform1f(agua.u("escala"), w / el.clientWidth);
+        gl.uniform1f(agua.u("forca"), 22 * dpr);
+        gl.uniform1f(agua.u("escala"), dpr);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        if (dt > 0) mudando = orb.passo(dt);
+        const o = orb.empacota(posO, rab1, rab2, sem);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.useProgram(go.p);
+        gl.bindTexture(gl.TEXTURE_2D, texCena);
+        gl.uniform1i(go.u("cena"), 0);
+        gl.uniform2f(go.u("res"), w, h);
+        gl.uniform1f(go.u("t"), t);
+        // flutuando: sobe e desce devagar
+        gl.uniform2f(go.u("centro"), g.cx, g.cy + Math.sin(t * 0.7) * g.esc * 0.04);
+        gl.uniform1f(go.u("escala"), g.esc);
+        gl.uniform4f(go.u("corpo"), o.sA, o.sB, o.item, 0);
+        gl.uniform4fv(go.u("sementes"), sem);
+        gl.uniform1i(go.u("brota"), o.brota);
+        gl.uniform3f(go.u("onda"), o.onda, o.fase, o.agita);
+        gl.uniform1i(go.u("nGotas"), o.n);
+        gl.uniform4fv(go.u("gotas"), posO);
+        gl.uniform4fv(go.u("gotasV"), rab1);
+        gl.uniform4fv(go.u("gotasR"), rab2);
+        gl.uniform1f(go.u("alcance"), o.alcance);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         if (!pronto) {
@@ -229,14 +278,24 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       };
 
       const mede = () => {
-        const dpr = Math.min(devicePixelRatio, 2);
-        w = Math.max(1, Math.round(el.clientWidth * dpr));
-        h = Math.max(1, Math.round(el.clientHeight * dpr));
+        const nitidez = Math.min(devicePixelRatio, 2);
+        w = Math.max(1, Math.round(el.clientWidth * nitidez));
+        h = Math.max(1, Math.round(el.clientHeight * nitidez));
         cv.width = w;
         cv.height = h;
         alocaLuz(w, h);
+        alocaCena(w, h);
+        // lido aqui e não a cada quadro: ler o layout no meio da animação obriga a recalcular a página
+        dpr = w / el.clientWidth;
         const ancora = el.parentElement?.querySelector("[data-luz-ancora]");
-        if (ancora) alvoY = 1 - (ancora.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.clientHeight;
+        const topo = ancora ? ancora.getBoundingClientRect().top - el.getBoundingClientRect().top : 0.6 * el.clientHeight;
+        alvoY = 1 - topo / el.clientHeight;
+        // a gota é a protagonista: grande, à direita, no meio da faixa entre o cabeçalho e o Painel;
+        // no celular, pequena no canto de cima, entre o cabeçalho e o título
+        const estreito = el.clientWidth < 640;
+        g.cx = (estreito ? 0.78 : 0.75) * w;
+        g.cy = h - (estreito ? 112 : (72 + topo) / 2) * dpr;
+        g.esc = (estreito ? 24 : Math.min(140, Math.max(90, (topo - 80) / 3.6))) * dpr;
         ultimo = 0;
         pede();
       };

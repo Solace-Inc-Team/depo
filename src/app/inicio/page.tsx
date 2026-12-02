@@ -8,9 +8,9 @@ import { Mosaico } from "./mosaico";
 import { Fechamento, PrecoPerguntas } from "./fechamento";
 import "./vitrine.css";
 
-// A vitrine. Abertura com a luz atravessando a água (o método da Raycast, com água no lugar do vidro) e o
-// Painel real trabalhando sozinho; depois um pedido real atravessando o dia, os detalhes, preço e perguntas,
-// e o fechamento com o caixa do mesmo dia. Sempre escura.
+// A vitrine. Abertura com a luz atravessando a água (o método da Raycast, com água no lugar do vidro), a gota
+// d'água que vira galão e botijão, e o Painel real trabalhando sozinho; depois um pedido real atravessando o
+// dia, os detalhes, preço e perguntas, e o fechamento com o caixa do mesmo dia. Sempre escura.
 export const metadata = {
   title: { absolute: "depo: gestão para revendas de água e gás" },
   description: "Pedido, entrega, vasilhames e acerto de caixa num lugar só, para revendas de água e gás.",
