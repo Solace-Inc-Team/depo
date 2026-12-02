@@ -4,7 +4,6 @@ import { Logo } from "@/components/logo";
 import { StatusSistema } from "@/components/status-sistema";
 import { DIAS_GRATIS, INCLUSO, PRECO, WHATSAPP, linkWhatsApp } from "./contato";
 import { Peca } from "./peca";
-import { LuzAgua } from "./luz-agua";
 
 // Preço, perguntas e o fechamento da vitrine. O fechamento repete a luz da água da abertura
 // (referências: Vercel e Graphite fecham a página com a mesma imagem do topo), com uma frase e os botões.
@@ -69,8 +68,8 @@ export function Fechamento() {
   return (
     <>
       <section className="relative isolate overflow-hidden px-4 pt-40 pb-32 text-center sm:px-6 sm:pt-52 sm:pb-40">
-        {/* a luz se apaga em cima (máscara, não véu por cima): nasce do escuro da página, sem uma linha reta na emenda */}
-        <LuzAgua className="fecho-luz-agua absolute inset-0 -z-10" />
+        {/* o efeito da água fica só no topo; aqui, um brilho parado e baixo fecha a página sem repetir a abertura */}
+        <div aria-hidden="true" className="fecho-brilho absolute inset-0 -z-10" />
         <h2 className="mx-auto max-w-[16ch] text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[3.75rem]">
           Feche o dia sabendo de tudo.
         </h2>
@@ -85,8 +84,6 @@ export function Fechamento() {
             </a>
           )}
         </div>
-        {/* âncora da luz no pé da seção: ela ilumina a seção inteira, de cima até os botões */}
-        <div data-luz-ancora className="mt-16 h-px" />
       </section>
 
       <footer className="linha-suave">

@@ -382,8 +382,8 @@
 }
 
 /* fechamento: a luz da água sai do escuro aos poucos, sem emenda com a seção de cima */
-.fecho-luz-agua {
-  mask-image: linear-gradient(to bottom, transparent, black 45%);
+.fecho-brilho {
+  background: radial-gradient(50% 40% at 50% 72%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 100%);
 }
 
 /* perguntas: a resposta também esmaece ao abrir e ao fechar (a regra global só anima a altura, então o texto
