@@ -22,11 +22,13 @@
 }
 
 .vitrine-titulo {
-  max-width: 13ch;
-  font-size: clamp(2.6rem, 6.4vw, 5rem);
-  line-height: 0.98;
+  /* três linhas no computador, sem a primeira passar por baixo da gota */
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 5vw, 4rem);
+  line-height: 1.02;
   font-weight: 600;
-  letter-spacing: -0.05em;
+  /* -0,05em encostava as letras em tamanho grande; perto do que a Linear usa nos títulos */
+  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 

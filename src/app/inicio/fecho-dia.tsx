@@ -6,7 +6,7 @@ import { useInView } from "@/components/in-view";
 import { LiveNumber } from "@/components/live-number";
 
 // O fim do mesmo dia do Painel lá em cima: os três acertos que estavam na rua (R$ 455,00) batem um a um
-// e o dinheiro na rua vai a zero. É a resposta à frase da abertura, "saiba quanto cada entregador te deve".
+// e o dinheiro na rua vai a zero. É o fim do caminho que a abertura promete: o acerto do caixa batendo.
 const acertos = [
   ["João Pereira", 27000],
   ["Carlos Mendes", 13500],

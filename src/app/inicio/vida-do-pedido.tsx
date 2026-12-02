@@ -15,7 +15,7 @@ const ETAPAS = [
   { nome: "Separação", texto: "O estoque desconta o botijão cheio na hora." },
   { nome: "Rota", texto: "O entregador sai sabendo o troco e o que recolher." },
   { nome: "Entregue", texto: "Confirma no celular, mesmo sem internet. O vazio volta registrado." },
-  { nome: "Acerto", texto: "Na volta, o caixa já sabe quanto o entregador tem que apresentar." },
+  { nome: "Acerto", texto: "Na volta, a conta já está pronta: o caixa só confere." },
 ] as const;
 
 const EVENTOS = [

@@ -18,6 +18,10 @@ export function NavProgress() {
   const search = useSearchParams().toString();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const started = useRef(false);
+  const atual = useRef("");
+  const posicoes = useRef(new Map<string, number>());
+  const voltou = useRef(false);
+  const estado = useRef<unknown>(null);
 
   useEffect(() => {
     const start = () => {
@@ -31,8 +35,30 @@ export function NavProgress() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       // só âncora na mesma página (#como-funciona) não é navegação
-      if (url.pathname === location.pathname && url.search === location.search) return;
+      if (url.pathname === location.pathname && url.search === location.search) {
+        posicoes.current.set(location.href, scrollY);
+        if (history.state) estado.current = history.state;
+        return;
+      }
+      posicoes.current.set(location.href, scrollY);
       start();
+    };
+    // Voltar e avançar com # no endereço (/inicio#como-funciona): o Next troca o endereço mas não rola a
+    // tela. Volta para onde a pessoa estava naquele endereço, ou para a seção, ou para o topo.
+    atual.current = location.href;
+    const onPop = () => {
+      const antes = new URL(atual.current);
+      atual.current = location.href;
+      posicoes.current.set(antes.href, scrollY);
+      // outra tela: rola quando ela chegar, no efeito do endereço abaixo
+      if (antes.pathname !== location.pathname || antes.search !== location.search) voltou.current = true;
+      else if (antes.hash !== location.hash) requestAnimationFrame(() => rolar(true));
+    };
+    // O # do navegador cria a entrada no histórico sem o estado do Next, e o Next ignora o voltar até ela:
+    // o endereço mudava e a tela ficava na anterior. A entrada nova recebe o estado da mesma tela.
+    const onHash = () => {
+      atual.current = location.href;
+      if (!history.state && estado.current) history.replaceState(estado.current, "", location.href);
     };
     const onProgress = (e: Event) => {
       if ((e as CustomEvent<boolean>).detail) start();
@@ -40,14 +66,33 @@ export function NavProgress() {
     };
     document.addEventListener("click", onClick, true);
     window.addEventListener(PROGRESS_EVENT, onProgress);
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onHash);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener(PROGRESS_EVENT, onProgress);
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onHash);
     };
   }, []);
 
+  /** Leva a tela ao lugar guardado deste endereço ou à seção do #; `topo` quando não há nenhum dos dois. */
+  function rolar(topo: boolean) {
+    const salva = posicoes.current.get(location.href);
+    const alvo = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (salva !== undefined) scrollTo({ top: salva, behavior: "instant" });
+    else if (alvo) alvo.scrollIntoView({ behavior: "instant" });
+    else if (topo && !location.hash) scrollTo({ top: 0, behavior: "instant" });
+  }
+
   // endereço novo: a tela chegou
   useEffect(() => {
+    atual.current = location.href;
+    estado.current = history.state;
+    if (voltou.current) {
+      voltou.current = false;
+      requestAnimationFrame(() => rolar(false));
+    }
     if (!started.current) return;
     const id = requestAnimationFrame(() => setState("done"));
     return () => cancelAnimationFrame(id);

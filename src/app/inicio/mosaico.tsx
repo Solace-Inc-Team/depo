@@ -274,7 +274,7 @@ export function Mosaico() {
     >
       <p className="text-[13px] font-medium text-accent">Os detalhes</p>
       <h2 className="mt-3 max-w-[22ch] text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-[2.75rem]">
-        Feito em cima do que dá errado numa revenda.
+        Pensado para o dia corrido de uma revenda.
       </h2>
       <p className="mt-4 max-w-[34rem] text-[16px] leading-relaxed text-muted sm:text-[17px]">O que não aparece no dia bom e salva o dia ruim.</p>
 
@@ -299,10 +299,10 @@ export function Mosaico() {
         <Detalhe titulo="Troco certo na saída" texto="O entregador já sai sabendo quanto levar.">
           <Troco />
         </Detalhe>
-        <Detalhe titulo="Ninguém apaga nada" texto="Erro se corrige com estorno, com a senha de quem está logado.">
+        <Detalhe titulo="Tudo fica registrado" texto="Errou? Estorna com a senha de quem está no caixa, e o histórico guarda as duas coisas.">
           <Estorno />
         </Detalhe>
-        <Detalhe titulo="Acerto no centavo" texto="O caixa compara com o que cada um tem que apresentar.">
+        <Detalhe titulo="Acerto sem conta de cabeça" texto="O depo soma o que cada entregador recebeu; o caixa só confere.">
           <Acerto />
         </Detalhe>
         <Detalhe titulo="Seus dados, quando quiser" texto="Tudo em planilha, num arquivo só. Se sair, os dados vão com você.">

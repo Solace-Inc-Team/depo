@@ -37,10 +37,10 @@ export default function Inicio() {
           <LuzAgua className="absolute inset-0 -z-10" />
           <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-28">
             <h1 style={atraso(0)} className="vitrine-titulo hero-in">
-              Saiba quanto cada entregador te deve.
+              Gerencie pedidos, entregas e estoque em um só lugar.
             </h1>
             <p style={atraso(90)} className="hero-in mt-5 max-w-[34rem] text-[16px] leading-relaxed text-muted sm:text-[18px]">
-              Pedido, entrega, vasilhame e acerto de caixa da sua revenda de água e gás, num lugar só.
+              Feito para revendas de água e gás, até o fechamento do caixa.
             </p>
             <div style={atraso(160)} className="hero-in mt-8 flex flex-wrap gap-3">
               <Link href="/cadastro" className="btn btn-primary h-11 px-5 text-[15px]">

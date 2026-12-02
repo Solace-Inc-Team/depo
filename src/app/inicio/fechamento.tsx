@@ -24,8 +24,8 @@ const zap = WHATSAPP ? linkWhatsApp("Olá! Quero conhecer o depo para a minha re
 export function PrecoPerguntas() {
   return (
     <section className="mx-auto grid max-w-6xl gap-16 px-4 pb-12 sm:px-6 sm:pb-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-      {/* o preço acompanha a rolagem ao lado das perguntas, sem deixar um buraco embaixo dele */}
-      <div id="preco" className="w-full max-w-md scroll-mt-24 lg:sticky lg:top-24 lg:max-w-none lg:self-start">
+      {/* parado ao lado das perguntas: grudado na rolagem ele subia e descia sozinho por uma faixa curta, e parecia solto */}
+      <div id="preco" className="w-full max-w-md scroll-mt-24 lg:max-w-none lg:self-start">
         <Peca className="bento">
           <p className="text-[13px] font-medium text-accent">Preço</p>
           <h2 className="mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem]">
@@ -76,7 +76,7 @@ export function Fechamento() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-2 lg:gap-20">
           <div>
             <h2 className="max-w-[14ch] text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[3.5rem]">
-              Feche o dia sabendo de tudo.
+              Feche o dia com tudo batendo.
             </h2>
             <p className="mt-5 max-w-[30rem] text-[16px] text-muted sm:text-[18px]">Do primeiro pedido da manhã ao acerto da noite.</p>
             <div className="mt-8 grid gap-3 sm:flex">
