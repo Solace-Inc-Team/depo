@@ -1509,14 +1509,16 @@ body[data-confirmando] .deliver-btn {
 .depo-logo[data-tocando="entrada"] [data-letra] > :nth-child(2) {
   animation: depo-traco 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 80ms + 260ms) both;
 }
+/* sem preencher para a frente: terminada a animação, o "o" e o ponto saem da camada própria do navegador, que
+   guardava o desenho rasterizado no meio da escala e deixava os dois borrados */
 .depo-logo[data-tocando="entrada"] [data-ponto] {
-  animation: depo-ponto 1200ms linear 420ms both;
+  animation: depo-ponto 1200ms linear 420ms backwards;
 }
 .depo-logo[data-tocando="entrada"] [data-letra]:last-of-type {
-  animation: depo-recuo 1200ms linear 420ms both;
+  animation: depo-recuo 1200ms linear 420ms backwards;
 }
 .depo-logo[data-tocando="pulo"] [data-ponto] {
-  animation: depo-pulo 760ms linear both;
+  animation: depo-pulo 760ms linear;
 }
 @keyframes depo-traco {
   from {
