@@ -20,7 +20,7 @@ void main() { uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 const LUZ = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 cor;
-uniform vec2 res; uniform float t; uniform vec2 m; uniform vec2 alvo;
+uniform vec2 res; uniform float t; uniform vec2 m; uniform vec2 alvo; uniform vec2 lados; uniform vec2 gota; uniform float foco;
 float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
 float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
 // a cor muda de matiz com a intensidade, como na água de verdade: índigo no fundo, azul real no meio,
@@ -39,21 +39,30 @@ void main() {
   vec2 c = vec2(mix(0.74, 1.02, estreito) + m.x * 0.012 + 0.008 * sin(t * 0.07), mix(1.06, 1.1, estreito) + m.y * 0.008);
   vec2 q = (uv - c) * vec2(asp, 1.0);
   float r = length(q * vec2(0.85, 2.1));
-  float janela = (exp(-r * r * 5.5) * 0.95 + exp(-r * r * 26.0) * 0.5) * mix(1.0, 0.75, estreito);
+  // contida: o brilho mais forte da cena é da gota, não da faixa atrás do cabeçalho
+  float janela = (exp(-r * r * 5.5) * 0.95 + exp(-r * r * 26.0) * 0.5) * mix(0.68, 0.75, estreito);
   // raios: o ângulo a partir da janela decide a faixa; dois ruídos lentos fazem as faixas abrirem e fecharem
   float ang = atan(q.x, -q.y);
   float d = length(q);
   float faixas = n1(ang * 7.0 + t * 0.045) * 0.55 + n1(ang * 17.0 - t * 0.07 + 4.0) * 0.45;
   faixas = smoothstep(0.35, 0.85, faixas);
-  float cone = smoothstep(1.2, 0.15, abs(ang + 0.32));
+  // o leque desce na direção da gota, e não por trás do título
+  vec2 qg = (gota - c) * vec2(asp, 1.0);
+  float cone = smoothstep(0.9, 0.1, abs(ang - atan(qg.x, -qg.y)));
   float raios = faixas * cone * exp(-d * 1.2) * 0.7;
   // a água funda: um véu azul que desce do alto e some antes do meio da tela
   float veu = exp(-(1.0 - uv.y) * 2.6) * 0.1;
   // a borda acesa do produto fica no CSS dele, que sabe onde ele começa e termina
   vec2 b = (uv - alvo) * vec2(asp, 1.0);
-  // e a luz não atravessa o produto: abaixo da borda ela some
-  float acima = smoothstep(-0.015, 0.01, b.y);
-  float v = (janela + raios + veu) * acima;
+  // e a luz não atravessa o produto: abaixo da borda ela some, mas só na largura dele; fora, segue descendo
+  float dentro = smoothstep(lados.x - 0.004, lados.x + 0.004, uv.x) * smoothstep(lados.y + 0.004, lados.y - 0.004, uv.x);
+  float acima = mix(1.0, smoothstep(-0.015, 0.01, b.y), dentro);
+  // a gota é uma lente: junta a luz que atravessa num ponto claro onde ela bate, na borda do produto
+  vec2 pf = (uv - vec2(gota.x, alvo.y)) * vec2(asp, 1.0);
+  float poca = (exp(-pf.x * pf.x * 55.0 - pf.y * pf.y * 900.0) * 0.4 + exp(-pf.x * pf.x * 420.0 - pf.y * pf.y * 5000.0) * 0.5) * foco * (1.0 - estreito)
+    // o foco bate no produto: some antes do canto em vez de vazar para fora dele
+    * smoothstep(lados.x, lados.x + 0.05, uv.x) * smoothstep(lados.y, lados.y - 0.05, uv.x);
+  float v = (janela + raios + veu + poca) * acima;
   cor = vec4(rampa(clamp(v, 0.0, 1.0)) * v, 1.0);
 }`;
 
@@ -207,8 +216,8 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const fundo = getComputedStyle(el).backgroundColor.match(/\d+/g)?.slice(0, 3).map((x) => Number(x) / 255) ?? [0.04, 0.04, 0.04];
       const menos = matchMedia("(prefers-reduced-motion: reduce)");
       const ponteiro = { x: 0, y: 0 };
-      const mx = { v: 0, vel: 0 }, my = { v: 0, vel: 0 };
-      let w = 0, h = 0, alvoY = 0.4, naTela = false, quadro = 0, ultimo = 0, andou = 0, pronto = false, dpr = 1;
+      const mx = { v: 0, vel: 0 }, my = { v: 0, vel: 0 }, foco = { v: 1, vel: 0 };
+      let w = 0, h = 0, alvoY = 0.4, ladoE = 0, ladoD = 1, naTela = false, quadro = 0, ultimo = 0, andou = 0, pronto = false, dpr = 1;
       // onde fica a gota (pixels da tela, de baixo para cima) e quantos pixels vale uma unidade dela
       const g = { cx: 0, cy: 0, esc: 1 };
 
@@ -222,6 +231,10 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         mola(mx, ponteiro.x, 0.6, dt);
         mola(my, ponteiro.y, 0.6, dt);
         const t = 40 + andou;
+        if (dt > 0) mudando = orb.passo(dt);
+        const o = orb.empacota(posO, rab1, rab2, sem);
+        // o foco some quando a gota estoura e volta quando a forma se refaz
+        mola(foco, Math.max(o.sA, o.sB), 0.5, dt);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
         gl.viewport(0, 0, lw, lh);
@@ -230,6 +243,9 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform1f(luz.u("t"), t);
         gl.uniform2f(luz.u("m"), mx.v, my.v);
         gl.uniform2f(luz.u("alvo"), 0.5, alvoY);
+        gl.uniform2f(luz.u("lados"), ladoE, ladoD);
+        gl.uniform2f(luz.u("gota"), g.cx / w, g.cy / h);
+        gl.uniform1f(luz.u("foco"), foco.v);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbCena);
@@ -245,8 +261,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform1f(agua.u("escala"), dpr);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        if (dt > 0) mudando = orb.passo(dt);
-        const o = orb.empacota(posO, rab1, rab2, sem);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.useProgram(go.p);
         gl.bindTexture(gl.TEXTURE_2D, texCena);
@@ -287,9 +301,19 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         alocaCena(w, h);
         // lido aqui e não a cada quadro: ler o layout no meio da animação obriga a recalcular a página
         dpr = w / el.clientWidth;
-        const ancora = el.parentElement?.querySelector("[data-luz-ancora]");
-        const topo = ancora ? ancora.getBoundingClientRect().top - el.getBoundingClientRect().top : 0.6 * el.clientHeight;
+        // offsetTop ignora o transform da entrada (o Painel sobe 16 px): mede onde ele vai assentar, sem a gota pular depois
+        const ancora = el.parentElement?.querySelector<HTMLElement>("[data-luz-ancora]");
+        const topoDe = (n: HTMLElement) => {
+          let y = 0;
+          for (let e: HTMLElement | null = n; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+          return y;
+        };
+        const topo = ancora ? topoDe(ancora) - topoDe(el) : 0.6 * el.clientHeight;
         alvoY = 1 - topo / el.clientHeight;
+        // o transform da entrada só move na vertical: as laterais podem vir do retângulo
+        const r = ancora?.getBoundingClientRect(), base = el.getBoundingClientRect();
+        ladoE = r ? (r.left - base.left) / el.clientWidth : 0;
+        ladoD = r ? (r.right - base.left) / el.clientWidth : 1;
         // a gota é a protagonista: grande, à direita, no meio da faixa entre o cabeçalho e o Painel;
         // no celular, pequena no canto de cima, entre o cabeçalho e o título
         const estreito = el.clientWidth < 640;
@@ -300,8 +324,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         pede();
       };
       const ro = new ResizeObserver(mede);
-      // o produto entra subindo: mede de novo quando ele assenta, para a luz nascer na borda certa
-      const assenta = setTimeout(mede, 1400);
       ro.observe(el);
       const io = new IntersectionObserver(([en]) => {
         naTela = en.isIntersecting;
@@ -326,7 +348,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
 
       parar = () => {
         cancelAnimationFrame(quadro);
-        clearTimeout(assenta);
         ro.disconnect();
         io.disconnect();
         removeEventListener("pointermove", mexe);
