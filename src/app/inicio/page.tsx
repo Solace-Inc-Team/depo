@@ -4,7 +4,6 @@ import { Logo } from "@/components/logo";
 import { PainelTrabalhando } from "./painel-trabalhando";
 import { LuzAgua } from "./luz-agua";
 import { VidaDoPedido } from "./vida-do-pedido";
-import { Fatos } from "./fatos";
 import { Mosaico } from "./mosaico";
 import { Fechamento, PrecoPerguntas } from "./fechamento";
 import "./vitrine.css";
@@ -56,7 +55,6 @@ export default function Inicio() {
             </div>
           </div>
         </section>
-        <Fatos />
         <VidaDoPedido />
         <Mosaico />
         <PrecoPerguntas />

@@ -4,9 +4,10 @@ import { Logo } from "@/components/logo";
 import { StatusSistema } from "@/components/status-sistema";
 import { DIAS_GRATIS, INCLUSO, PRECO, WHATSAPP, linkWhatsApp } from "./contato";
 import { Peca } from "./peca";
+import { FechoDia } from "./fecho-dia";
 
-// Preço, perguntas e o fechamento da vitrine. O fechamento repete a luz da água da abertura
-// (referências: Vercel e Graphite fecham a página com a mesma imagem do topo), com uma frase e os botões.
+// Preço, perguntas e o fechamento da vitrine. O fechamento termina o mesmo dia do Painel da abertura:
+// a frase e os botões de um lado, o fechamento do caixa do outro, com o dinheiro na rua indo a zero.
 
 const perguntas = [
   ["Precisa instalar alguma coisa?", "Não. O depo abre no navegador do computador e do celular. No celular do entregador dá para pôr um ícone na tela inicial, como um aplicativo."],
@@ -22,8 +23,9 @@ const zap = WHATSAPP ? linkWhatsApp("Olá! Quero conhecer o depo para a minha re
 
 export function PrecoPerguntas() {
   return (
-    <section className="mx-auto grid max-w-6xl gap-16 px-4 pb-28 sm:px-6 sm:pb-36 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-      <div id="preco" className="w-full max-w-md scroll-mt-24 lg:max-w-none">
+    <section className="mx-auto grid max-w-6xl gap-16 px-4 pb-12 sm:px-6 sm:pb-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+      {/* o preço acompanha a rolagem ao lado das perguntas, sem deixar um buraco embaixo dele */}
+      <div id="preco" className="w-full max-w-md scroll-mt-24 lg:sticky lg:top-24 lg:max-w-none lg:self-start">
         <Peca className="bento">
           <p className="text-[13px] font-medium text-accent">Preço</p>
           <h2 className="mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.25rem]">
@@ -67,22 +69,26 @@ export function PrecoPerguntas() {
 export function Fechamento() {
   return (
     <>
-      <section className="relative isolate overflow-hidden px-4 pt-40 pb-32 text-center sm:px-6 sm:pt-52 sm:pb-40">
-        {/* o efeito da água fica só no topo; aqui, um brilho parado e baixo fecha a página sem repetir a abertura */}
+      <section className="relative isolate overflow-hidden">
         <div aria-hidden="true" className="fecho-brilho absolute inset-0 -z-10" />
-        <h2 className="mx-auto max-w-[16ch] text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[3.75rem]">
-          Feche o dia sabendo de tudo.
-        </h2>
-        <p className="mx-auto mt-5 max-w-[32rem] text-[16px] text-muted sm:text-[18px]">Do primeiro pedido da manhã ao acerto da noite.</p>
-        <div className="mx-auto mt-8 grid max-w-xs gap-3 sm:flex sm:max-w-none sm:justify-center">
-          <Link href="/cadastro" className="btn btn-primary h-11 justify-center px-5 text-[15px]">
-            Criar conta <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-          {zap && (
-            <a href={zap} target="_blank" rel="noopener noreferrer" className="btn h-11 justify-center px-5 text-[15px]">
-              <MessageCircle className="size-4" aria-hidden="true" /> Conversar no WhatsApp
-            </a>
-          )}
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="max-w-[14ch] text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-[3.5rem]">
+              Feche o dia sabendo de tudo.
+            </h2>
+            <p className="mt-5 max-w-[30rem] text-[16px] text-muted sm:text-[18px]">Do primeiro pedido da manhã ao acerto da noite.</p>
+            <div className="mt-8 grid max-w-xs gap-3 sm:flex sm:max-w-none">
+              <Link href="/cadastro" className="btn btn-primary h-11 justify-center px-5 text-[15px]">
+                Criar conta <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              {zap && (
+                <a href={zap} target="_blank" rel="noopener noreferrer" className="btn h-11 justify-center px-5 text-[15px]">
+                  <MessageCircle className="size-4" aria-hidden="true" /> Conversar no WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+          <FechoDia />
         </div>
       </section>
 

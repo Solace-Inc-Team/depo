@@ -2924,7 +2924,7 @@ input[type="date"].input:hover::-webkit-calendar-picker-indicator {
     scale: 1.04;
   }
 }
-/* fatos: entram um depois do outro quando a faixa aparece */
+/* .fato: entra na sua vez (--d) quando o bloco aparece; usado no fechamento do dia da página inicial */
 @media (scripting: enabled) {
   [data-inview="false"] .fato {
     opacity: 0;

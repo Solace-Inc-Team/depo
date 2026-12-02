@@ -72,22 +72,27 @@ function Estoque() {
   const evento = p === 1 ? { Icone: ArrowUpRight, texto: "Saiu 1 cheio · pedido #63" } : p === 2 ? { Icone: ArrowDownLeft, texto: "Voltou 1 vazio · Carlos" } : null;
   return (
     <div ref={ref} className="mz-estoque">
-      <div className="flex flex-wrap items-end gap-x-10 gap-y-6">
+      <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-x-10 sm:gap-y-6">
         {[
-          { nome: "Galão de água 20L", cheios: 40, vazios: 19, baixo: false, vivo: false },
-          { nome: "Gás P13", ...p13, baixo: false, vivo: true },
-          { nome: "Gás P45", cheios: 4, vazios: 9, baixo: true, vivo: false },
+          { nome: "Galão de água 20L", curto: "Galão 20L", cheios: 40, vazios: 19, baixo: false, vivo: false },
+          { nome: "Gás P13", curto: "Gás P13", ...p13, baixo: false, vivo: true },
+          { nome: "Gás P45", curto: "P45, baixo", cheios: 4, vazios: 9, baixo: true, vivo: false },
         ].map((v, i) => (
-          <div key={v.nome} className={`flex items-end gap-3 ${v.vivo ? "" : "opacity-60"}`}>
+          <div key={v.nome} className={`flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:gap-3 ${v.vivo ? "" : "opacity-60"}`}>
             <NivelVasilhame nome={v.nome} cheios={v.cheios} vazios={v.vazios} baixo={v.baixo} ordem={i} />
             <div className="leading-tight">
               <p className="num text-[22px] font-semibold tracking-[-0.03em]">
                 <LiveNumber value={v.cheios} />
-                <span className="ml-1.5 text-[13px] font-normal text-muted">
-                  / <LiveNumber value={v.vazios} /> vazios
+                {/* no celular, os vazios descem para a linha de baixo, sem a barra */}
+                <span className="block text-[12px] font-normal text-muted sm:ml-1.5 sm:inline sm:text-[13px]">
+                  <span className="hidden sm:inline">/ </span>
+                  <LiveNumber value={v.vazios} /> vazios
                 </span>
               </p>
-              <p className={`text-[12px] ${v.baixo ? "text-warn-fg" : "text-muted"}`}>{v.baixo ? `${v.nome}, abaixo do mínimo` : `${v.nome}, cheios`}</p>
+              <p className={`text-[12px] ${v.baixo ? "text-warn-fg" : "text-muted"}`}>
+                <span className="sm:hidden">{v.curto}</span>
+                <span className="hidden sm:inline">{v.baixo ? `${v.nome}, abaixo do mínimo` : `${v.nome}, cheios`}</span>
+              </p>
             </div>
           </div>
         ))}
@@ -129,7 +134,7 @@ function SemInternet() {
             <span className="min-w-0 flex-1 truncate">{c}</span>
             {/* guardada no aparelho até o sinal voltar; depois, uma de cada vez, confirmada */}
             <span key={p + n} className={`pv-troca text-[12px] ${p === 2 ? "text-ok" : "text-muted"}`} style={{ animationDelay: p === 2 ? `${i * 160}ms` : "0ms" }}>
-              {p === 2 ? "Entregue" : "Guardada no celular"}
+              {p === 2 ? "Entregue" : "Guardada"}
             </span>
           </li>
         ))}
@@ -182,7 +187,7 @@ function Estorno() {
           ••••••••
         </span>
       </div>
-      <div className="mz-recolhe mt-3" data-on={p === 2}>
+      <div className="mz-surge mt-3" data-on={p === 2}>
         <div>
           <span className="mz-chip w-full">
             <RotateCcw size={13} strokeWidth={2} className="text-muted" />
@@ -228,25 +233,35 @@ function Acerto() {
   );
 }
 
-// ---- exportar: um toque e sai a planilha com tudo ----
-const EXPORTA_MS = [1500, 1500, 2800];
+// ---- exportar: um toque e sai tudo, arquivo por arquivo (são 18, os mesmos da exportação do depo) ----
+const EXPORTA_MS = [1500, 1700, 2800];
+const ARQUIVOS = ["pedidos.csv", "clientes.csv", "turnos_e_acertos.csv", "movimentacoes_de_estoque.csv"];
 function Exportar() {
   const ref = useRef<HTMLDivElement>(null);
   const p = useLaco(ref, EXPORTA_MS);
   return (
-    <div ref={ref} className="mz-tela flex flex-wrap items-center gap-3">
-      <span className="mz-botao" data-apertado={p === 1}>
-        Exportar todos os dados
-        <span className="mz-progresso" data-on={p === 1} />
-      </span>
-      <span className="mz-recolhe-x" data-on={p === 2}>
-        <span key={p} className="mz-chip">
-          <FileSpreadsheet size={14} strokeWidth={1.75} className="text-accent" />
-          fonte-azul-dados.zip
-          <span className="text-muted">· 6 planilhas</span>
-          <Check size={13} strokeWidth={2.5} className="text-ok" />
+    <div ref={ref} className="mz-tela">
+      {/* no celular não cabe o nome do arquivo: os checks de cada planilha já dizem que terminou */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="mz-botao shrink-0 whitespace-nowrap" data-apertado={p === 1}>
+          Exportar todos os dados
+          <span className="mz-progresso" data-on={p === 1} />
         </span>
-      </span>
+        <span key={p === 2 ? "z" : "n"} className={`pv-troca hidden whitespace-nowrap text-[12px] sm:inline ${p === 2 ? "text-ok" : "text-muted"}`}>
+          {p === 2 ? "fonte-azul-dados.zip" : "18 planilhas"}
+        </span>
+      </div>
+      <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
+        {ARQUIVOS.map((a, i) => (
+          <li key={a} className="flex items-center gap-2">
+            <FileSpreadsheet size={13} strokeWidth={1.75} className="shrink-0 text-muted" />
+            <span className="min-w-0 flex-1 truncate text-muted">{a}</span>
+            {/* cada arquivo confirma na sua vez enquanto a barra corre */}
+            <Check size={13} strokeWidth={2.5} className="mz-ok shrink-0 text-ok" data-on={p >= 1} style={{ transitionDelay: p >= 1 ? `${250 + i * 320}ms` : "0ms" }} />
+          </li>
+        ))}
+        <li className="pl-[21px] text-muted">e mais 14</li>
+      </ul>
     </div>
   );
 }
@@ -276,6 +291,8 @@ export function Mosaico() {
         <Detalhe titulo="Estoque que fecha sozinho" texto="Saiu cheio, voltou vazio. Ninguém conta casco no fim do dia." className="lg:col-span-2">
           <Estoque />
         </Detalhe>
+        {/* no celular e no tablet, as outras cinco deslizam de lado em vez de empilhar três telas de cards */}
+        <div className="mz-trilho lg:contents">
         <Detalhe titulo="Funciona sem internet" texto="A entrega fica guardada no celular e sobe quando o sinal volta.">
           <SemInternet />
         </Detalhe>
@@ -291,6 +308,7 @@ export function Mosaico() {
         <Detalhe titulo="Seus dados, quando quiser" texto="Tudo em planilha, num arquivo só. Se sair, os dados vão com você.">
           <Exportar />
         </Detalhe>
+        </div>
       </div>
     </section>
   );
