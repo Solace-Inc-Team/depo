@@ -410,3 +410,168 @@
     transition: none !important;
   }
 }
+
+/* ---- Mosaico: cada peça é um pedaço da tela repetindo um momento real ---- */
+.mz {
+  --mola: linear(0, 0.037, 0.128, 0.245, 0.372, 0.495, 0.608, 0.706, 0.789, 0.855, 0.908, 0.947, 0.975, 0.995, 1.008, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1.001, 1, 1, 1, 1);
+}
+/* o pedaço da tela: mesma moldura em todas as peças, com o tamanho de letra do sistema */
+.mz-tela {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 13px;
+  box-shadow: 0 10px 28px -18px rgb(0 0 0 / 0.7);
+}
+.mz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--subtle);
+  white-space: nowrap;
+}
+/* estoque: o nível do vasilhame acompanha o número, com a mesma mola */
+.mz-estoque .nivel-vasilhame {
+  width: 44px;
+  height: 64px;
+}
+.mz-estoque .nivel-vasilhame .nivel {
+  animation: none;
+  transition: clip-path 900ms var(--mola);
+}
+.mz-evento {
+  height: 28px;
+}
+/* sem internet: a barra enche enquanto envia e some depois de enviado */
+.mz-barra {
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, white 8%, transparent);
+  overflow: hidden;
+  position: relative;
+}
+.mz-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--marca);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 0ms;
+}
+.mz-barra[data-on="true"]::after {
+  scale: 1 1;
+  transition: scale 1500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mz-barra[data-cheia="true"]::after {
+  background: var(--ok);
+}
+/* estorno: o campo ganha foco e a senha vai sendo digitada (revelada da esquerda para a direita) */
+.mz-campo {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.mz-campo[data-foco="true"] {
+  border-color: color-mix(in srgb, var(--marca) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca) 18%, transparent);
+}
+.mz-senha {
+  letter-spacing: 2px;
+  clip-path: inset(0 100% 0 0);
+}
+.mz-senha[data-digita="true"] {
+  animation: mz-digita 1400ms steps(8, end) both;
+}
+.mz-senha[data-cheia="true"] {
+  clip-path: inset(0 0 0 0);
+}
+@keyframes mz-digita {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* blocos que abrem e fecham no lugar (0fr para 1fr), entrando e saindo, nunca secos */
+.mz-recolhe {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 500ms var(--mola),
+    opacity 250ms ease-in;
+}
+.mz-recolhe > div {
+  overflow: hidden;
+}
+.mz-recolhe[data-on="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 600ms var(--mola),
+    opacity 400ms var(--ease-chegada) 80ms;
+}
+.mz-recolhe-x {
+  display: inline-grid;
+  opacity: 0;
+  translate: -6px 0;
+  transition:
+    opacity 250ms ease-in,
+    translate 250ms ease-in;
+}
+.mz-recolhe-x[data-on="true"] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-chegada),
+    translate 600ms var(--mola);
+}
+/* exportar: o botão afunda ao apertar e a barra corre dentro dele */
+.mz-botao {
+  position: relative;
+  overflow: hidden;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 500;
+  transition: scale 200ms var(--ease-chegada), background 200ms;
+}
+.mz-botao[data-apertado="true"] {
+  scale: 0.97;
+  background: var(--subtle);
+}
+.mz-progresso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--marca);
+  transform-origin: left;
+  scale: 0 1;
+}
+.mz-progresso[data-on="true"] {
+  scale: 1 1;
+  transition: scale 1300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-estoque .nivel-vasilhame .nivel,
+  .mz-barra::after,
+  .mz-recolhe,
+  .mz-recolhe-x,
+  .mz-progresso,
+  .mz-botao {
+    transition: none !important;
+  }
+  .mz-senha {
+    animation: none !important;
+    clip-path: none;
+  }
+}
