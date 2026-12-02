@@ -1,0 +1,412 @@
+/* Vitrine. A luz é um canvas; por baixo dele, um degradê em CSS parecido com o primeiro quadro,
+   que é o que se vê sem WebGL2 e no instante antes do shader desenhar. */
+.luz-agua {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(40% 30% at 74% -4%, color-mix(in srgb, var(--marca) 45%, transparent), transparent 75%);
+  pointer-events: none;
+}
+.luz-agua canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+.luz-agua canvas[data-pronto] {
+  opacity: 1;
+}
+
+.vitrine-topo {
+  overflow: clip;
+}
+
+.vitrine-titulo {
+  max-width: 13ch;
+  font-size: clamp(2.6rem, 6.4vw, 5rem);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+/* o Painel ocupa a coluna inteira: começa na linha do título e termina na linha do botão Entrar */
+.vitrine-tela {
+  width: 100%;
+  /* altura fixa: o produto se apaga embaixo em vez de aparecer inteiro numa moldura, e a seção acaba junto */
+  height: 36rem;
+  border: 1px solid color-mix(in srgb, white 14%, transparent);
+  border-radius: 14px;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow:
+    0 -1px 0 0 color-mix(in srgb, white 22%, transparent),
+    0 40px 120px -20px rgb(0 0 0 / 0.8);
+  mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+  position: relative;
+}
+/* o Painel recebe a luz que desce da direita: um brilho frio no canto de cima e a borda acesa daquele lado */
+.vitrine-tela::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 15%, color-mix(in srgb, #9cc4ff 55%, transparent) 62%, transparent 95%) top / 100% 1px no-repeat,
+    radial-gradient(70% 40% at 66% 0%, color-mix(in srgb, #6d9dff 9%, transparent), transparent 70%);
+}
+
+@media (max-width: 767px) {
+  .vitrine-tela {
+    height: 26rem;
+  }
+}
+/* no celular o Painel cabe na largura (sem a barra lateral, dois números e a lista), em vez de ser cortado */
+@media (max-width: 639px) {
+  .vitrine-topo .vitrine-tela > * {
+    min-width: 0;
+  }
+}
+
+/* por dentro, o Painel mantém a largura mínima de computador; em tela menor ele é cortado dentro da moldura */
+.vitrine-tela > * {
+  min-width: 56rem;
+}
+
+/* ---- Painel trabalhando ---- */
+/* mola criticamente amortecida com 2% de passagem do ponto, gerada uma vez (referência: Evervault, molas em linear()) */
+.pv {
+  --mola: linear(0, 0.037, 0.128, 0.245, 0.372, 0.495, 0.608, 0.706, 0.789, 0.855, 0.908, 0.947, 0.975, 0.995, 1.008, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1.001, 1, 1, 1, 1);
+}
+/* cada linha é uma grade de uma faixa: a nova abre de 0fr para 1fr e empurra as de baixo, sem medir altura */
+.pt-linha {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.pt-linha > div {
+  overflow: hidden;
+}
+.pt-entra {
+  animation: pt-abre 900ms var(--mola) both;
+}
+@keyframes pt-abre {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+/* o aviso do pedido pelo site: entra com mola ao lado do botão "Novo pedido" (sem cobri-lo) e sai encolhendo */
+.pt-aviso {
+  position: absolute;
+  /* display vem do hidden/sm:flex no componente: no celular não cabe ao lado do botão */
+  top: 41px;
+  right: 140px;
+  z-index: 2;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, white 12%, transparent);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(10px);
+  animation: pt-aviso-entra 700ms var(--mola) both;
+}
+.pt-aviso-sai {
+  animation: pt-aviso-sai 380ms var(--ease-saida, ease-in) both;
+}
+@keyframes pt-aviso-entra {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.96;
+  }
+}
+@keyframes pt-aviso-sai {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.97;
+  }
+}
+/* entregador na rua: ponto que pulsa no próprio tempo; na loja (acertado), cinza e parado */
+.pt-ponto {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.pt-ponto::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: pt-pulsa var(--t, 2.4s) cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.pt-ponto-loja {
+  background: var(--muted);
+}
+.pt-ponto-loja::after {
+  animation: none;
+}
+@keyframes pt-pulsa {
+  0% {
+    opacity: 0.7;
+    scale: 0.6;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+/* a linha que está acertando acende em verde enquanto o valor rola até zero */
+.pt-acertando {
+  animation: pt-acerta 1.4s var(--ease-chegada) both;
+}
+@keyframes pt-acerta {
+  0%,
+  60% {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-entra,
+  .pt-aviso,
+  .pt-aviso-sai,
+  .pt-acertando,
+  .pt-ponto::after {
+    animation: none;
+  }
+}
+
+/* ---- Vida do pedido: etapas à esquerda, o pedido real à direita ---- */
+.vp {
+  --mola: linear(0, 0.037, 0.128, 0.245, 0.372, 0.495, 0.608, 0.706, 0.789, 0.855, 0.908, 0.947, 0.975, 0.995, 1.008, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1.001, 1, 1, 1, 1);
+}
+.vp-etapas {
+  align-self: start;
+  list-style: none;
+  padding: 0;
+  border-left: 1px solid color-mix(in srgb, white 10%, transparent);
+}
+/* a etapa ativa ganha um traço na esquerda e o texto; as outras ficam só com o nome, apagadas */
+.vp-etapa {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 14px 0 14px 20px;
+  text-align: left;
+  color: var(--muted);
+  transition: color 300ms var(--ease-chegada);
+  cursor: pointer;
+}
+.vp-etapa:hover {
+  color: var(--fg);
+}
+.vp-etapa::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--fg);
+  opacity: 0;
+  scale: 1 0.4;
+  transition:
+    opacity 300ms var(--ease-chegada),
+    scale 500ms var(--mola);
+}
+.vp-etapa-ativa {
+  color: var(--fg);
+}
+.vp-etapa-ativa::before {
+  opacity: 1;
+  scale: 1 1;
+}
+.vp-etapa:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* o texto da etapa abre e fecha sem medir altura (0fr para 1fr) */
+.vp-etapa-texto {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 500ms var(--mola),
+    opacity 300ms var(--ease-chegada);
+}
+.vp-etapa-texto > span {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  padding-top: 4px;
+}
+.vp-etapa-ativa .vp-etapa-texto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* quanto falta: uma barra fina embaixo da etapa ativa enchendo no tempo do passo */
+.vp-falta {
+  position: absolute;
+  /* começa na coluna do texto (20 de recuo + 28 do número + 8 de vão) e acaba onde o texto acaba */
+  left: 56px;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: color-mix(in srgb, white 30%, transparent);
+  transform-origin: left;
+  animation: vp-falta var(--passo) linear both;
+}
+@keyframes vp-falta {
+  from {
+    scale: 0 1;
+  }
+}
+
+.vp-cartao {
+  align-self: start;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, white 12%, transparent);
+  background: var(--surface);
+  box-shadow:
+    0 -1px 0 0 color-mix(in srgb, white 14%, transparent),
+    0 40px 100px -30px rgb(0 0 0 / 0.8);
+  font-size: 14px;
+  overflow: hidden;
+}
+.vp-campos {
+  padding: 6px 0;
+}
+.vp-campo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 20px;
+}
+@media (min-width: 640px) {
+  .vp-campo {
+    padding-inline: 24px;
+  }
+}
+/* o campo que mudou nesta etapa acende de leve e apaga */
+.vp-campo-muda {
+  animation: vp-acende 1.6s var(--ease-chegada);
+}
+@keyframes vp-acende {
+  from {
+    background: var(--accent-soft);
+  }
+}
+/* o histórico: cada evento abre espaço com mola quando a etapa chega nele */
+.vp-evento {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 600ms var(--mola),
+    opacity 300ms var(--ease-chegada);
+}
+.vp-evento > div {
+  overflow: hidden;
+}
+.vp-evento-on {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vp-etapa::before,
+  .vp-etapa-texto,
+  .vp-evento {
+    transition: none;
+  }
+  .vp-campo-muda,
+  .vp-falta {
+    animation: none;
+  }
+}
+/* abaixo de lg as etapas viram abas numa linha só, em cima do pedido: a aba ativa e o pedido cabem juntos na tela */
+@media (max-width: 1023px) {
+  .vp-etapas {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-left: 0;
+    border-bottom: 1px solid color-mix(in srgb, white 10%, transparent);
+  }
+  .vp-etapa {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 0 0 12px;
+    font-size: 12px;
+  }
+  .vp-etapa > span:nth-child(2) > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vp-etapa::before {
+    left: 0;
+    right: 8px;
+    top: auto;
+    bottom: -1px;
+    width: auto;
+    height: 2px;
+    scale: 0.4 1;
+    transform-origin: left;
+  }
+  .vp-etapa-ativa::before {
+    scale: 1 1;
+  }
+  .vp-etapa-texto,
+  .vp-falta {
+    display: none;
+  }
+}
+
+/* fechamento: a luz da água sai do escuro aos poucos, sem emenda com a seção de cima */
+.fecho-luz-agua {
+  mask-image: linear-gradient(to bottom, transparent, black 45%);
+}
+
+/* perguntas: a resposta também esmaece ao abrir e ao fechar (a regra global só anima a altura, então o texto
+   aparecia pronto e sumia de uma vez); como a altura, a opacidade sai mais rápido do que entra */
+@supports (interpolate-size: allow-keywords) {
+  .pergunta::details-content {
+    opacity: 0;
+    transition:
+      height var(--dur-slow) var(--ease-chegada),
+      opacity var(--dur) ease-in,
+      content-visibility var(--dur-slow) allow-discrete;
+  }
+  .pergunta[open]::details-content {
+    opacity: 1;
+    transition:
+      height var(--dur-slow) var(--ease-chegada),
+      opacity 420ms var(--ease-chegada) 60ms,
+      content-visibility var(--dur-slow) allow-discrete;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pergunta::details-content,
+  .pergunta[open]::details-content {
+    transition: none !important;
+  }
+}
