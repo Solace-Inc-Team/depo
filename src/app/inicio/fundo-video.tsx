@@ -69,9 +69,17 @@ export function FundoVideo({ className = "" }: { className?: string }) {
     };
     toca();
     mq.addEventListener("change", toca);
+    // só aparece com o primeiro quadro na mão: o CSS faz ele subir do escuro
+    const pronto = () => {
+      void getComputedStyle(vd).opacity; // fixa o 0 antes, senão o vídeo já em cache pula a transição
+      vd.setAttribute("data-pronto", "");
+    };
+    if (vd.readyState >= 2) pronto();
+    else vd.addEventListener("loadeddata", pronto, { once: true });
     return () => {
       ro.disconnect();
       mq.removeEventListener("change", toca);
+      vd.removeEventListener("loadeddata", pronto);
     };
   }, [v]);
 

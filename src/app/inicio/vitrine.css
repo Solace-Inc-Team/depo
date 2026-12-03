@@ -25,6 +25,12 @@
   max-width: none;
   object-fit: cover;
   mask-image: linear-gradient(to bottom, black 72%, transparent);
+  /* nasce do escuro quando o primeiro quadro está pronto, em vez de surgir de uma vez */
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fundo-video[data-pronto] {
+  opacity: 1;
 }
 .fundo-video[data-largo] {
   mask-image: linear-gradient(to bottom, black 72%, transparent), linear-gradient(to right, transparent, black 8%, black 92%, transparent);
