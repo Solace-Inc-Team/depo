@@ -50,7 +50,7 @@ export default async function Relatorios({ searchParams }: PageProps<"/relatorio
         <Link href={`/relatorios/csv?de=${fromStr}&ate=${toStr}${todas}`} className="btn">Baixar planilha</Link>
         {user.role === "dono" && (
           // <a> e não <Link>: é download de arquivo, não navegação
-          <a href="/exportar" className="btn" title="Todos os dados da empresa em planilhas, num ZIP">Exportar dados</a>
+          <a href="/exportar" className="btn" title="Todos os dados da empresa em planilhas, num ZIP">Exportar todos os dados</a>
         )}
       </PageHeader>
       {/* no celular, De e Até lado a lado; Filial e Ver na linha de baixo */}

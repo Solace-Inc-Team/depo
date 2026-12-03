@@ -648,7 +648,15 @@ test("portal: só com portal ligado, reconhece o cliente pelo telefone e não us
     name: "Cliente do Site", phone: "(11) 97777-1234", address: "Rua do Site, 10", reference: "", notes: "",
     items: [{ productId: A.product.id, quantity: 1, returnsEmpty: true }], paymentMethod: "dinheiro" as const, changeForCents: null,
   };
+  const antesDoSite = new Date();
   const first = await m.portal.placePortalOrder(A.t.id, A.branch.id, input);
+  // o aviso no canto das telas abertas: só o pedido que entrou depois da última conferida, e só para a própria empresa
+  const nov = await m.q.novidades(A.t.id, A.branch.id, antesDoSite);
+  assert.deepEqual(nov.site.map((p) => p.id), [first.id]);
+  assert.ok(nov.versao);
+  assert.equal((await m.q.novidades(A.t.id, A.branch.id, new Date(Date.now() + 1000))).site.length, 0);
+  assert.equal((await m.q.novidades(B.t.id, B.branch.id, antesDoSite)).site.length, 0);
+  assert.equal((await m.q.novidades(A.t.id, A.branch.id, null)).site.length, 0);
   const second = await m.portal.placePortalOrder(A.t.id, A.branch.id, { ...input, phone: "11977771234", address: "Outro lugar, 5" });
   assert.equal(first.origin, "portal");
   assert.equal(first.status, "aberto");

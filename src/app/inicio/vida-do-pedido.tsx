@@ -11,19 +11,17 @@ import { StatusBadge } from "@/components/ui";
 // Avança sozinho quando está na tela; clicar numa etapa vai direto para ela. Com menos movimento, não avança sozinho.
 
 const ETAPAS = [
-  { nome: "Pedido", texto: "Chega pelo balcão, pelo telefone ou pelo site, já com o cliente e o endereço." },
-  { nome: "Separação", texto: "O estoque desconta o botijão cheio na hora." },
-  { nome: "Rota", texto: "O entregador sai sabendo o troco e o que recolher." },
+  { nome: "Pedido", texto: "Chega pelo balcão, pelo telefone ou pelo site, já com o cliente e o endereço. O estoque separa o cheio." },
+  { nome: "Rota", texto: "O entregador sai sabendo o troco e o que recolher, e o cheio sai da loja." },
   { nome: "Entregue", texto: "Confirma no celular, mesmo sem internet. O vazio volta registrado." },
   { nome: "Acerto", texto: "Na volta, a conta já está pronta: o caixa só confere." },
 ] as const;
 
+// as linhas do histórico do pedido no sistema; o acerto é do turno do entregador (Caixa e acertos), não entra aqui
 const EVENTOS = [
-  ["19:42", "Pedido pelo site"],
-  ["19:43", "Separado · Gás P13 com 41 cheios"],
-  ["19:45", "Saiu com Carlos · troco de R$ 85,00"],
-  ["20:03", "Entregue · 1 vazio recolhido"],
-  ["20:41", "Acertado · sem diferença"],
+  ["19:42", "Pedido feito pelo cliente no site"],
+  ["19:45", "Saiu para entrega, por Rita"],
+  ["20:03", "Entrega confirmada, por Carlos"],
 ] as const;
 
 const PASSO_MS = 3400;
@@ -60,8 +58,8 @@ export function VidaDoPedido() {
     return () => clearTimeout(id);
   }, [ativo, etapa]);
 
-  const status = etapa >= 3 ? "entregue" : etapa === 2 ? "em_rota" : "aberto";
-  const acerto = etapa === 3 ? 11500 : 0;
+  const status = etapa >= 2 ? "entregue" : etapa === 1 ? "em_rota" : "aberto";
+  const acerto = etapa === 2 ? 11500 : 0;
 
   return (
     <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-14 px-4 pt-28 pb-28 sm:px-6 sm:pt-36 sm:pb-32">
@@ -106,28 +104,26 @@ export function VidaDoPedido() {
               </p>
               <p className="mt-0.5 text-[13px] text-muted">Bar do Zé · Rua das Acácias, 120<span className="max-sm:hidden"> · Centro</span></p>
             </div>
-            <span key={status + (etapa === 4 ? "a" : "")} className="pv-troca shrink-0">
+            <span key={status + (etapa === 3 ? "a" : "")} className="pv-troca shrink-0">
               <StatusBadge status={status} />
             </span>
           </div>
 
           <dl className="vp-campos">
             <Campo rotulo="Item">1× Gás P13 · R$ 115,00</Campo>
+            {/* como na tela de Estoque: o pedido aberto separa o cheio, que só sai da loja com o entregador */}
             <Campo rotulo="Estoque de P13" muda={etapa === 1}>
               <LiveNumber value={etapa >= 1 ? 41 : 42} /> cheios
+              {etapa === 0 && <span className="text-muted"> · 1 separado</span>}
             </Campo>
-            <Campo rotulo="Pagamento" muda={etapa === 2}>
+            <Campo rotulo="Pagamento">
+              <span className="text-muted">Dinheiro · troco para R$ 200,00</span>
+            </Campo>
+            <Campo rotulo="Entregador" muda={etapa === 1}>
+              {etapa >= 1 ? <span key="c" className="pv-troca">Carlos Mendes</span> : <span key="n" className="text-muted">Aguardando saída</span>}
+            </Campo>
+            <Campo rotulo="Vasilhame" muda={etapa === 2}>
               {etapa >= 2 ? (
-                <span key="troco" className="pv-troca">Dinheiro · troco de R$ 85,00</span>
-              ) : (
-                <span key="sem" className="text-muted">Dinheiro · paga R$ 200,00</span>
-              )}
-            </Campo>
-            <Campo rotulo="Entregador" muda={etapa === 2}>
-              {etapa >= 2 ? <span key="c" className="pv-troca">Carlos Mendes</span> : <span key="n" className="text-muted">Aguardando saída</span>}
-            </Campo>
-            <Campo rotulo="Vasilhame" muda={etapa === 3}>
-              {etapa >= 3 ? (
                 <span key="r" className="pv-troca inline-flex items-center gap-1 text-ok">
                   <Check size={13} strokeWidth={2.5} /> 1 vazio recolhido
                 </span>
@@ -135,8 +131,8 @@ export function VidaDoPedido() {
                 <span key="a" className="text-muted">1 vazio a recolher</span>
               )}
             </Campo>
-            <Campo rotulo="Acerto do Carlos" muda={etapa >= 3}>
-              {etapa === 4 ? (
+            <Campo rotulo="Acerto do Carlos" muda={etapa >= 2}>
+              {etapa === 3 ? (
                 <span key="ok" className="pv-troca inline-flex items-center gap-1 font-medium text-ok">
                   <Check size={13} strokeWidth={2.5} /> Acertado, sem diferença
                 </span>

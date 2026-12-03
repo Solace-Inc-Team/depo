@@ -3,6 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LiveNumber } from "./live-number";
+import { avisoDoSite } from "./action-form";
+
+// o que a última conferida viu: fica fora do componente, que remonta a cada tela, para não avisar duas vezes nem
+// perder o ponto de partida ao trocar de tela
+const conferida = { desde: "", versao: null as string | null, avisados: new Set<string>() };
 
 // o número vivo é um só para os dois selos: o do menu lateral (que confere) e o da barra de baixo do celular
 let viva: { base: number; n: number } | null = null;
@@ -28,28 +33,40 @@ export function SeloMenu({ n: doServidor }: { n: number }) {
   // chegou pelo site aparecer em quem está parado em outra tela
   const n = useFilaViva(doServidor);
   const router = useRouter();
-  const naFila = usePathname() === "/entregas";
+  const caminho = usePathname();
+  // as telas que mostram o dia andando: o Painel e a fila de Entregas
+  const vivas = caminho === "/" || caminho === "/entregas";
 
   useEffect(() => {
     let parado = false;
     const conferir = async () => {
       if (document.hidden) return;
       try {
-        const r = await fetch("/entregas/fila", { cache: "no-store" });
+        const r = await fetch(`/entregas/fila${conferida.desde ? `?desde=${encodeURIComponent(conferida.desde)}` : ""}`, { cache: "no-store" });
         if (r.ok && !parado) {
-          const { n: novo } = (await r.json()) as { n: number };
+          const { n: novo, agora, versao, site } = (await r.json()) as { n: number; agora: string; versao: string; site: { id: string; number: number; cliente: string | null }[] };
           guardar({ base: doServidor, n: novo });
-          // parado na tela de Entregas: a fila mudou, a tela busca de novo e o pedido novo entra deslizando.
-          // Não com alguém mexendo num campo da fila: a troca de tela tirava o foco e engolia o clique; fica
-          // para a próxima conferida
-          // shortcut: compara só a contagem; um que entra e outro que sai no mesmo intervalo esperam a próxima ação
+          // pedido do site que entrou na fila: aviso no canto, em qualquer tela (cada um uma vez só, mesmo que
+          // apareça em duas conferidas seguidas); vários de uma vez viram um aviso só, que leva à fila
+          const novos = site.filter((p) => !conferida.avisados.has(p.id));
+          novos.forEach((p) => conferida.avisados.add(p.id));
+          if (novos.length === 1) avisoDoSite(`Pedido #${novos[0].number} pelo site${novos[0].cliente ? ` · ${novos[0].cliente}` : ""}`, `/pedidos/${novos[0].id}`);
+          else if (novos.length > 1) avisoDoSite(`${novos.length} pedidos novos pelo site`, "/entregas");
+          // algo mudou na empresa (pedido, saída, entrega, acerto): o Painel e a fila buscam de novo e os números
+          // rolam para os novos. Não com alguém mexendo num campo: a troca tirava o foco e engolia o clique; fica
+          // para a próxima conferida. A primeira conferida só marca o ponto de partida
+          const mudou = conferida.versao !== null && versao !== conferida.versao;
           const mexendo = document.activeElement?.matches("main input, main select, main textarea");
-          if (naFila && novo !== doServidor && !mexendo) router.refresh();
+          if (vivas && mudou && !mexendo) router.refresh();
+          if (!mexendo || !vivas) conferida.versao = versao;
+          conferida.desde = agora;
         }
       } catch {
         // sem sinal: fica o último número até a próxima conferida
       }
     };
+    // a primeira já na montagem: marca de onde contar os pedidos do site e a versão da tela que acabou de chegar
+    if (!conferida.desde) void conferir();
     const id = setInterval(conferir, 15000);
     document.addEventListener("visibilitychange", conferir);
     return () => {
@@ -57,7 +74,7 @@ export function SeloMenu({ n: doServidor }: { n: number }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", conferir);
     };
-  }, [doServidor, naFila, router]);
+  }, [doServidor, vivas, router]);
 
   // guarda o último número para o selo sair mostrando o que tinha, em vez de virar 0 antes de sumir
   const [mostrado, setMostrado] = useState(n);

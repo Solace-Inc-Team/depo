@@ -248,7 +248,7 @@ function Exportar() {
           <span className="mz-progresso" data-on={p === 1} />
         </span>
         <span key={p === 2 ? "z" : "n"} className={`pv-troca hidden whitespace-nowrap text-[12px] sm:inline ${p === 2 ? "text-ok" : "text-muted"}`}>
-          {p === 2 ? "fonte-azul-dados.zip" : "18 planilhas"}
+          {p === 2 ? "dados-fonte-azul.zip" : "18 planilhas"}
         </span>
       </div>
       <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">

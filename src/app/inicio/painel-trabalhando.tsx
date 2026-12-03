@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Globe, HandCoins, LayoutGrid, Package, Plus, ReceiptText, Truck, Users, Wallet } from "lucide-react";
+import { ArrowRight, Globe, HandCoins, LayoutGrid, Package, Plus, ReceiptText, Truck, Users, Wallet } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LiveNumber } from "@/components/live-number";
 import { StatusBadge } from "@/components/ui";
@@ -16,25 +16,25 @@ import { formatBRL } from "@/lib/money";
 // Fora da tela, com a aba escondida ou com menos movimento pedido, fica parado no primeiro quadro.
 
 type Status = "aberto" | "em_rota" | "entregue";
-type Pedido = { n: number; cliente: string; item: string; cents: number; status: Status; quem?: string; site?: boolean };
+type Pedido = { n: number; cliente: string; hora: string; cents: number; status: Status; quem?: string; site?: boolean };
 type Entregador = { nome: string; curto: string; cents: number; acertou: boolean };
 
 const NOVOS: Omit<Pedido, "n" | "status">[] = [
-  { cliente: "Padaria Pão Quente", item: "2× Galão 20L", cents: 2800 },
-  { cliente: "Marta Ribeiro", item: "1× Gás P13", cents: 11500 },
-  { cliente: "Escola Pequeno Saber", item: "6× Galão 20L", cents: 8400 },
-  { cliente: "Bar do Zé", item: "1× Gás P13", cents: 11500 },
-  { cliente: "Cláudia Martins", item: "3× Galão 20L", cents: 4200 },
+  { cliente: "Padaria Pão Quente", hora: "10:52", cents: 2800 },
+  { cliente: "Marta Ribeiro", hora: "10:55", cents: 11500 },
+  { cliente: "Escola Pequeno Saber", hora: "10:58", cents: 8400 },
+  { cliente: "Bar do Zé", hora: "11:03", cents: 11500 },
+  { cliente: "Cláudia Martins", hora: "11:06", cents: 4200 },
 ];
 const hoje = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
 
 const INICIO: Pedido[] = [
-  { n: 61, cliente: "Restaurante Sabor", item: "1× Gás P45", cents: 42000, status: "aberto" },
-  { n: 60, cliente: "Diego Alves", item: "1× Gás P13", cents: 11500, status: "em_rota", quem: "Carlos" },
-  { n: 59, cliente: "Fernanda Costa", item: "2× Galão 20L", cents: 2800, status: "em_rota", quem: "João" },
-  { n: 58, cliente: "Ana Ribeiro", item: "1× Gás P13", cents: 11500, status: "entregue", quem: "Ana" },
-  { n: 57, cliente: "Leonardo Kennedy", item: "1× Galão 20L", cents: 1400, status: "entregue", quem: "João" },
-  { n: 56, cliente: "Mercado Bom Preço", item: "4× Galão 20L", cents: 5600, status: "entregue", quem: "Carlos" },
+  { n: 61, cliente: "Restaurante Sabor", hora: "10:47", cents: 42000, status: "aberto" },
+  { n: 60, cliente: "Diego Alves", hora: "10:41", cents: 11500, status: "em_rota", quem: "Carlos" },
+  { n: 59, cliente: "Fernanda Costa", hora: "10:36", cents: 2800, status: "em_rota", quem: "João" },
+  { n: 58, cliente: "Ana Ribeiro", hora: "10:22", cents: 11500, status: "entregue", quem: "Ana" },
+  { n: 57, cliente: "Leonardo Kennedy", hora: "10:15", cents: 1400, status: "entregue", quem: "João" },
+  { n: 56, cliente: "Mercado Bom Preço", hora: "10:04", cents: 5600, status: "entregue", quem: "Carlos" },
 ];
 const EQUIPE: Entregador[] = [
   { nome: "João Pereira", curto: "João", cents: 27000, acertou: false },
@@ -175,14 +175,15 @@ export function PainelTrabalhando() {
             <p className="text-[12px] text-muted first-letter:uppercase" suppressHydrationWarning>{hoje.format(new Date())}</p>
             <p className="text-[19px] font-semibold tracking-[-0.02em]">Painel do dia</p>
           </div>
-          <span className="rounded-md bg-fg px-3 py-1.5 text-[12px] font-medium text-bg">Novo pedido</span>
         </div>
 
-        {/* o aviso do pedido pelo site: entra com mola no canto e sai encolhendo, nunca some seco */}
+        {/* o aviso do pedido pelo site, igual ao do sistema (o globo, o pedido e a seta para abri-lo): entra com mola
+            no canto e sai encolhendo, nunca some seco */}
         {aviso && (
           <div key={aviso.n} className={`pt-aviso hidden sm:flex ${aviso.saindo ? "pt-aviso-sai" : ""}`}>
             <Globe size={14} strokeWidth={2} className="text-accent" />
             {aviso.texto}
+            <ArrowRight size={13} strokeWidth={2} className="text-muted" />
           </div>
         )}
 
@@ -228,10 +229,10 @@ export function PainelTrabalhando() {
                         <span className="truncate">{p.cliente}</span>
                         {p.site && <span className="shrink-0 rounded bg-accent-soft px-1.5 text-[11px] font-semibold text-accent">Site</span>}
                       </span>
-                      {/* quem levou vai junto do item: uma coluna só para o nome do entregador cortava o nome do cliente */}
-                      <span className="mt-0.5 block truncate text-[12px] text-muted">
-                        {p.item}
-                        {p.quem && ` · ${p.quem}`}
+                      {/* como no Painel do sistema: a hora do pedido e quem levou */}
+                      <span className="num mt-0.5 block truncate text-[12px] text-muted">
+                        {p.hora}
+                        {p.quem && `, ${p.quem}`}
                       </span>
                     </span>
                     <span key={p.status} className="pv-troca w-24">
@@ -246,19 +247,14 @@ export function PainelTrabalhando() {
           </div>
 
           <div className="hidden rounded-xl border border-line bg-surface lg:block">
-            <p className="border-b border-line px-4 py-2.5 font-medium">Acertos de hoje</p>
+            <p className="border-b border-line px-4 py-2.5 font-medium">Entregadores em turno agora</p>
             {equipe.map((e, i) => (
               <div key={e.nome} className={`flex items-center gap-2.5 border-b border-line px-4 py-2.5 last:border-0 ${acertando === e.curto ? "pt-acertando" : ""}`}>
                 {/* na rua: ponto que pulsa, cada um no seu tempo para nada piscar junto (referência: Sierra) */}
                 <span className={`pt-ponto ${e.acertou ? "pt-ponto-loja" : ""}`} style={{ "--t": `${2.1 + i * 0.35}s` } as React.CSSProperties} />
                 <span className="min-w-0 flex-1 truncate">{e.nome}</span>
-                {e.acertou ? (
-                  <span key="ok" className="pv-troca inline-flex items-center gap-1 text-[12px] font-medium text-ok">
-                    <Check size={13} strokeWidth={2.5} /> Acertado
-                  </span>
-                ) : (
-                  <LiveNumber value={e.cents} cents className="num font-medium" />
-                )}
+                {/* acertou a volta: o valor rola até zero e ele segue no turno, como no sistema */}
+                <LiveNumber value={e.cents} cents className="num font-medium" />
               </div>
             ))}
             <p className="px-4 py-2.5 text-[12px] text-muted">Cada entrega soma no acerto de quem levou.</p>

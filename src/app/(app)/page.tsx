@@ -19,7 +19,7 @@ import { PergunteAoDepo } from "./pergunte-ao-depo";
 import { assistenteLigado } from "@/domain/assistente";
 import { sugestoesVivas } from "@/lib/assistente";
 import { PLANO } from "@/lib/plano";
-import { Money, StatusBadge, Empty, fmtTime, paymentLabel } from "@/components/ui";
+import { Money, SiteBadge, StatusBadge, Empty, fmtTime, paymentLabel } from "@/components/ui";
 
 export const metadata = { title: "Painel" };
 
@@ -225,6 +225,8 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
                       <Link href={`/pedidos/${o.id}`} prefetch={false} className="font-medium wrap-anywhere hover:text-accent">
                         {o.customerName ?? "Balcão"}
                       </Link>
+                      {/* o mesmo selo de Pedidos e Entregas: o pedido que o cliente fez sozinho */}
+                      {o.origin === "portal" && <SiteBadge />}
                       <p className="text-sm text-muted">
                         {fmtTime(o.createdAt)}
                         {o.driverName ? `, ${o.driverName}` : ""}

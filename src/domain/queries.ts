@@ -195,6 +195,36 @@ export const countOpenOrders = scoped(async function countOpenOrders(tenantId: s
   return r?.n ?? 0;
 });
 
+/**
+ * O que mudou desde a última conferida das telas abertas (a cada 15 s): a hora do último registro da empresa, para o
+ * Painel e a fila se atualizarem sozinhos, e os pedidos do site que entraram na fila depois de `desde` (o do Pix
+ * entra quando o pagamento cai, não quando foi feito), para o aviso no canto.
+ */
+export const novidades = scoped(async function novidades(tenantId: string, branchId: string | null, desde: Date | null) {
+  const entrou = sql<Date>`greatest(${orders.createdAt}, coalesce(${orders.pixConfirmedAt}, ${orders.createdAt}))`;
+  const [[ultimo], site] = await Promise.all([
+    db.select({ em: sql<string | null>`max(${auditLog.createdAt})::text` }).from(auditLog).where(eq(auditLog.tenantId, tenantId)),
+    desde
+      ? db
+          .select({ id: orders.id, number: orders.number, cliente: customers.name })
+          .from(orders)
+          .leftJoin(customers, eq(customers.id, orders.customerId))
+          .where(
+            and(
+              eq(orders.tenantId, tenantId),
+              branchId ? eq(orders.branchId, branchId) : undefined,
+              eq(orders.origin, "portal"),
+              eq(orders.status, "aberto"),
+              sql`${entrou} > ${desde.toISOString()}`,
+            ),
+          )
+          .orderBy(asc(entrou))
+          .limit(20)
+      : Promise.resolve([]),
+  ]);
+  return { versao: ultimo?.em ?? "", site };
+});
+
 export const getOrder = scoped(async function getOrder(tenantId: string, id: string) {
   const [o] = await db
     .select({

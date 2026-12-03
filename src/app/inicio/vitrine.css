@@ -122,12 +122,12 @@
     opacity: 1;
   }
 }
-/* o aviso do pedido pelo site: entra com mola ao lado do botão "Novo pedido" (sem cobri-lo) e sai encolhendo */
+/* o aviso do pedido pelo site: entra com mola no canto de cima, na altura do título, e sai encolhendo */
 .pt-aviso {
   position: absolute;
-  /* display vem do hidden/sm:flex no componente: no celular não cabe ao lado do botão */
-  top: 41px;
-  right: 140px;
+  /* display vem do hidden/sm:flex no componente: no celular cobriria o título */
+  top: 36px;
+  right: 28px;
   z-index: 2;
   align-items: center;
   gap: 8px;
@@ -375,7 +375,7 @@
   .vp-etapas {
     display: grid;
     /* cada aba da largura do nome, com o vão igual entre elas: em colunas iguais "Separação" encostava em "Rota" */
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
     column-gap: 12px;
     border-left: 0;

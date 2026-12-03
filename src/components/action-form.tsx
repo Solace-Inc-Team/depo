@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
-import { ArrowRight, CircleAlert, CircleCheck, Info } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Globe, Info } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { progress } from "./nav-progress";
 import { confirmar } from "./confirm-dialog";
@@ -65,6 +66,9 @@ export function validarCampos(form: HTMLFormElement): string | null {
 
 /** Aviso que some sozinho; `aviso`: não é um sucesso (ícone de alerta em vez do ✓). */
 export const toast = (message: string, aviso = false) => window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, aviso } }));
+
+/** Pedido que chegou pelo site: o aviso leva ao pedido (ou à fila, quando são vários) e fica mais tempo. */
+export const avisoDoSite = (message: string, href: string) => window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, href } }));
 
 /**
  * Quem abre uma tela que o perfil não acessa vai para o Painel com ?sem-acesso: diz o porquê, em vez de parecer
@@ -356,7 +360,7 @@ function soltar(button: Element | null | undefined, erro = false) {
 }
 
 /** Mostra os avisos de sucesso das ações. Fica no layout raiz. */
-type Toast = { id: number; message: string; aviso?: boolean; leaving?: boolean; vez?: number };
+type Toast = { id: number; message: string; aviso?: boolean; href?: string; leaving?: boolean; vez?: number };
 
 export function Toaster() {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -409,9 +413,9 @@ export function Toaster() {
       },
     };
     const show = (e: Event) => {
-      const { message, aviso } = (e as CustomEvent<{ message: string; aviso?: boolean }>).detail;
-      // aviso de alerta é mais longo de ler
-      const tempo = aviso ? 6000 : 3500;
+      const { message, aviso, href } = (e as CustomEvent<{ message: string; aviso?: boolean; href?: string }>).detail;
+      // aviso de alerta é mais longo de ler; o do site, mais ainda: quem está atendendo precisa ver e tocar
+      const tempo = href ? 8000 : aviso ? 6000 : 3500;
       // a mesma mensagem de novo (despachos seguidos): o aviso que está na tela dá um pulinho e ganha mais tempo
       const igual = atual.find((t) => t.message === message && !t.leaving);
       if (igual) {
@@ -420,7 +424,7 @@ export function Toaster() {
         return;
       }
       const id = ++seq;
-      set((l) => [...l, { id, message, aviso }]);
+      set((l) => [...l, { id, message, aviso, href }]);
       sair(id, tempo);
       // no máximo três na tela: o mais antigo sai animado, não some de uma vez
       const visiveis = atual.filter((t) => !t.leaving);
@@ -474,7 +478,21 @@ export function Toaster() {
       }}
       className="pilha-avisos fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:w-96"
     >
-      {toasts.map((current) => (
+      {toasts.map((current) =>
+        current.href ? (
+          // pedido do site: o aviso inteiro abre o pedido, com a seta dizendo que leva a algum lugar
+          <Link
+            key={current.id}
+            href={current.href}
+            data-leaving={current.leaving || undefined}
+            data-depth={profundidade(current)}
+            className="toast group flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-[13px] font-medium shadow-[0_8px_30px_rgb(0_0_0/0.12)] hover:border-accent/40"
+          >
+            <Globe size={16} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />
+            <span key={current.vez ?? 0} className={`min-w-0 flex-1 ${current.vez ? "bump" : ""}`}>{current.message}</span>
+            <ArrowRight size={14} strokeWidth={2} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        ) : (
         <p
           key={current.id}
           data-leaving={current.leaving || undefined}
@@ -489,7 +507,8 @@ export function Toaster() {
           {/* a chave muda a cada repetição: o texto dá o mesmo pulinho dos números (.bump) */}
           <span key={current.vez ?? 0} className={`min-w-0 flex-1 ${current.vez ? "bump" : ""}`}>{current.message}</span>
         </p>
-      ))}
+        ),
+      )}
     </div>
   );
 }
