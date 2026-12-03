@@ -199,6 +199,9 @@ export const ORBITA = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 cor;
 uniform sampler2D cena; uniform vec2 res; uniform float t;
+// tudo o que mexe a gota parada gira um número inteiro de vezes por volta do roteiro: o vídeo em loop emenda
+// sem a gota pular (as gotinhas e o tremor do estouro não aparecem na emenda)
+const float W = ${(2 * Math.PI) / CICLO};
 uniform vec2 centro; uniform float escala;
 uniform vec4 corpo;   // tamanho da gota, tamanho do item, qual item (1 galão, 2 botijão)
 uniform vec4 sementes[${MAX_ORBITA}]; // onde a forma está nascendo ou se desfazendo, e o raio de cada bolha
@@ -235,10 +238,10 @@ float coneR(vec3 p, float r1, float r2, float h) {
 // a gota solta no ar: uma bolha levemente achatada com lóbulos largos que mudam devagar, nunca redonda
 float gota(vec3 p) {
   float d = length(p * vec3(0.92, 1.08, 1.0)) - 0.95;
-  d += 0.16 * sin(p.x * 1.6 + t * 0.55) * sin(p.y * 1.8 - t * 0.42 + 1.0);
-  d += 0.1 * sin(p.z * 2.1 + p.x * 1.2 + t * 0.7);
-  d += 0.05 * sin(p.y * 2.9 + p.z * 1.7 - t * 1.05);
-  d += 0.04 * sin(p.x * 2.3 - p.y * 1.3 + t * 0.317) * sin(p.z * 1.9 + t * 0.231);
+  d += 0.16 * sin(p.x * 1.6 + t * W * 2.0) * sin(p.y * 1.8 - t * W * 1.0 + 1.0);
+  d += 0.1 * sin(p.z * 2.1 + p.x * 1.2 + t * W * 3.0);
+  d += 0.05 * sin(p.y * 2.9 + p.z * 1.7 - t * W * 4.0);
+  d += 0.04 * sin(p.x * 2.3 - p.y * 1.3 + t * W) * sin(p.z * 1.9 - t * W);
   return d * 0.75;
 }
 // botijão P13: corpo largo e redondo, a alça em anel subindo acima dele com duas janelas, a válvula no meio e a saia
@@ -307,7 +310,7 @@ float mapa(vec3 p) {
   float b = brota > 0 ? bolhas(p) : -1e3;
   if (corpo.x > 0.02) {
     vec3 q = p / corpo.x;
-    q.xz *= rot(t * 0.2);
+    q.xz *= rot(t * W);
     d = gota(q) * corpo.x;
     if (brota == 1) d = smax(d, b, 0.1);
   }
@@ -315,7 +318,7 @@ float mapa(vec3 p) {
     vec3 q = p / corpo.y;
     // inclinado para a câmera (a alça do botijão aparece de cima) e girando em volta do próprio eixo
     q.yz *= rot(corpo.z < 1.5 ? -0.12 : -0.32);
-    q.xz *= rot(t * 0.25);
+    q.xz *= rot(t * W);
     float di = (corpo.z < 1.5 ? galao(q) : botijao(q)) * corpo.y;
     // nascendo ou se desfazendo: só existe dentro das bolhas, com a beira arredondada como água
     if (brota == 2) di = smax(di, b, 0.1);
@@ -338,7 +341,7 @@ float mapa(vec3 p) {
     d = smin(d, dg, 0.2);
   }
   // a superfície nunca para; antes do estouro ela treme, e depois de assentar uma onda sobe pela forma
-  float ond = sin(p.x * 3.1 + t * 1.6) * sin(p.y * 2.7 - t * 1.2) * sin(p.z * 2.9 + t * 1.4);
+  float ond = sin(p.x * 3.1 + t * W * 6.0) * sin(p.y * 2.7 - t * W * 5.0) * sin(p.z * 2.9 + t * W * 5.0);
   d += ond * (0.014 + 0.05 * onda.z);
   d += sin(p.x * 9.0 + t * 40.0) * sin(p.y * 8.0 - t * 33.0) * 0.012 * onda.z;
   d += onda.x * sin(p.y * 5.0 - onda.y) * (0.7 + 0.3 * sin(p.x * 3.0 + p.z * 2.0));
