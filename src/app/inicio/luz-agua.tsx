@@ -20,7 +20,7 @@ void main() { uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 const LUZ = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 cor;
-uniform vec2 res; uniform float t; uniform vec2 m; uniform vec2 alvo; uniform vec2 lados; uniform vec2 gota; uniform float foco;
+uniform vec2 res; uniform float t; uniform vec2 alvo; uniform vec2 lados; uniform vec2 gota; uniform float foco;
 float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
 float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
 // a cor muda de matiz com a intensidade, como na água de verdade: índigo no fundo, azul real no meio,
@@ -36,7 +36,7 @@ void main() {
   // a janela fica acima da borda da tela, à direita: entra só a metade de baixo dela
   // em tela estreita (celular) a janela vai para o canto e fica menor, para não ficar atrás do logo e do título
   float estreito = smoothstep(1.0, 0.5, asp);
-  vec2 c = vec2(mix(0.74, 1.02, estreito) + m.x * 0.012 + 0.008 * sin(t * 0.07), mix(1.06, 1.1, estreito) + m.y * 0.008);
+  vec2 c = vec2(mix(0.74, 1.02, estreito) + 0.008 * sin(t * 0.07), mix(1.06, 1.1, estreito));
   vec2 q = (uv - c) * vec2(asp, 1.0);
   float r = length(q * vec2(0.85, 2.1));
   // contida: o brilho mais forte da cena é da gota, não da faixa atrás do cabeçalho
@@ -233,8 +233,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
 
       const fundo = getComputedStyle(el).backgroundColor.match(/\d+/g)?.slice(0, 3).map((x) => Number(x) / 255) ?? [0.04, 0.04, 0.04];
       const menos = matchMedia("(prefers-reduced-motion: reduce)");
-      const ponteiro = { x: 0, y: 0 };
-      const mx = { v: 0, vel: 0 }, my = { v: 0, vel: 0 }, foco = { v: 1, vel: 0 };
+      const foco = { v: 1, vel: 0 };
       // qualidade: 1 no começo; se o aparelho não aguenta, cai um degrau (menos pixels) e, no último, para
       // a animação e fica o quadro parado, que é a mesma cena
       let qualidade = 1, lentos = 0, medidos = 0, gasto = 0, parado = false;
@@ -281,8 +280,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         }
         ultimo = agora;
         andou += dt;
-        mola(mx, ponteiro.x, 0.6, dt);
-        mola(my, ponteiro.y, 0.6, dt);
         const t = 40 + andou;
         if (dt > 0) mudando = orb.passo(dt);
         const o = orb.empacota(posO, rab1, rab2, sem);
@@ -294,7 +291,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.useProgram(luz.p);
         gl.uniform2f(luz.u("res"), lw, lh);
         gl.uniform1f(luz.u("t"), t);
-        gl.uniform2f(luz.u("m"), mx.v, my.v);
         gl.uniform2f(luz.u("alvo"), 0.5, alvoY);
         gl.uniform2f(luz.u("lados"), ladoE, ladoD);
         gl.uniform2f(luz.u("gota"), g.cx / w, g.cy / h);
@@ -374,11 +370,13 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         ladoE = r ? (r.left - base.left) / el.clientWidth : 0;
         ladoD = r ? (r.right - base.left) / el.clientWidth : 1;
         // a gota é a protagonista: grande, à direita, no meio da faixa entre o cabeçalho e o Painel;
-        // no celular, pequena no canto de cima, entre o cabeçalho e o título
+        // no celular, no centro da faixa própria entre o cabeçalho e o título, longe do botão Entrar
         const estreito = el.clientWidth < 640;
-        g.cx = (estreito ? 0.78 : 0.75) * w;
-        g.cy = h - (estreito ? 96 : (72 + topo) / 2) * dpr;
-        g.esc = (estreito ? 24 : Math.min(140, Math.max(90, (topo - 80) / 3.6))) * dpr;
+        const titulo = el.parentElement?.querySelector<HTMLElement>("h1");
+        const faixa = titulo ? topoDe(titulo) - topoDe(el) : 140;
+        g.cx = (estreito ? 0.5 : 0.75) * w;
+        g.cy = h - (estreito ? (56 + faixa) / 2 : (72 + topo) / 2) * dpr;
+        g.esc = (estreito ? 30 : Math.min(140, Math.max(90, (topo - 80) / 3.6))) * dpr;
         ultimo = 0;
         pede();
       };
@@ -390,17 +388,10 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         pede();
       });
       io.observe(el);
-      const mexe = (e: PointerEvent) => {
-        ponteiro.x = (e.clientX / innerWidth) * 2 - 1;
-        ponteiro.y = 1 - (e.clientY / innerHeight) * 2;
-        if (andou >= 200) return;
-        pede();
-      };
       const volta = () => {
         ultimo = 0;
         pede();
       };
-      addEventListener("pointermove", mexe, { passive: true });
       document.addEventListener("visibilitychange", volta);
       menos.addEventListener("change", volta);
       cv.addEventListener("webglcontextlost", (e) => e.preventDefault());
@@ -409,7 +400,6 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         cancelAnimationFrame(quadro);
         ro.disconnect();
         io.disconnect();
-        removeEventListener("pointermove", mexe);
         document.removeEventListener("visibilitychange", volta);
         menos.removeEventListener("change", volta);
       };

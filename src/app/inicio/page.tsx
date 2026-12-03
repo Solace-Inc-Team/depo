@@ -35,7 +35,8 @@ export default function Inicio() {
       <main>
         <section className="vitrine-topo relative isolate -mt-14 pt-14">
           <LuzAgua className="absolute inset-0 -z-10" />
-          <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-28">
+          {/* no celular a faixa de cima é da gota: ela fica sozinha entre o cabeçalho e o título */}
+          <div className="mx-auto max-w-6xl px-4 pt-36 sm:px-6 sm:pt-28">
             <h1 style={atraso(0)} className="vitrine-titulo hero-in">
               Gerencie pedidos, entregas e estoque em um só lugar.
             </h1>
