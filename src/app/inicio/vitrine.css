@@ -159,6 +159,11 @@
 .pt-ponto-loja {
   background: var(--muted);
 }
+/* fora da tela o Painel para: os pulsos infinitos seguiam recalculando estilo a página inteira */
+.pv[data-parado] *,
+.pv[data-parado] *::after {
+  animation-play-state: paused;
+}
 .pt-ponto-loja::after {
   animation: none;
 }

@@ -155,7 +155,7 @@ export function PainelTrabalhando() {
   const naRuaCom = equipe.filter((e) => e.cents > 0).length;
 
   return (
-    <div ref={caixa} className="pv relative flex text-left text-[13px]" aria-hidden="true">
+    <div ref={caixa} data-parado={ativo ? undefined : ""} className="pv relative flex text-left text-[13px]" aria-hidden="true">
       <aside className="hidden w-52 shrink-0 border-r border-line p-4 md:block">
         <Logo size={20} />
         <p className="mt-2 mb-5 truncate text-[12px] text-muted">Distribuidora Fonte Azul</p>

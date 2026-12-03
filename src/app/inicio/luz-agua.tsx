@@ -71,7 +71,7 @@ void main() {
 const AGUA = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 cor;
-uniform sampler2D luz; uniform vec2 res; uniform float t; uniform vec3 fundo; uniform float forca; uniform float escala;
+uniform sampler2D luz; uniform vec2 res; uniform float t; uniform vec3 fundo; uniform float forca; uniform float escala; uniform float amplia;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 // ruído de gradiente suave, base da superfície da água
 vec2 g2(vec2 p) { float a = hash(p) * 6.2831853; return vec2(cos(a), sin(a)); }
@@ -88,13 +88,15 @@ float altura(vec2 p) {
   return ruido(p + vec2(t * 0.09, t * 0.05)) * 0.7 + ruido(p * 2.0 - vec2(t * 0.12, -t * 0.08) + 3.1) * 0.3;
 }
 void main() {
-  vec2 px = gl_FragCoord.xy;
+  // a cena pode ter menos pixels que a tela: as contas seguem nos pixels da tela, para o desenho não mudar
+  vec2 px = gl_FragCoord.xy * amplia;
   // vista de baixo, a superfície fica em perspectiva: as ondas achatam e encolhem perto dela
   float perto = smoothstep(0.5, 1.0, uv.y);
   vec2 p = vec2(px.x / 170.0, px.y / mix(170.0, 70.0, perto));
   float e = 0.06;
-  float hx1 = altura(p + vec2(e, 0)), hx0 = altura(p - vec2(e, 0)), hy1 = altura(p + vec2(0, e)), hy0 = altura(p - vec2(0, e));
-  vec2 n = vec2(hx1 - hx0, hy1 - hy0) / (2.0 * e);
+  // diferença para frente: três alturas em vez de quatro, e a diferença não se vê
+  float h0 = altura(p);
+  vec2 n = vec2(altura(p + vec2(e, 0)) - h0, altura(p + vec2(0, e)) - h0) / e;
   // cáusticas finas: as curvas onde um ruído torcido pela onda passa por zero, em duas camadas que se cruzam
   vec2 q2 = p * 1.2 + n * 0.3;
   float r1 = 1.0 - abs(ruido(q2 + vec2(t * 0.07, -t * 0.05)));
@@ -188,11 +190,13 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const hdr = !!gl.getExtension("EXT_color_buffer_float");
       const tex = gl.createTexture();
       const fb = gl.createFramebuffer();
-      let lw = 0, lh = 0;
+      let lw = 0, lh = 0, cw = 0, ch = 0;
       // a cena (luz e água) desenhada numa textura, para a gota refratar
       const texCena = gl.createTexture();
       const fbCena = gl.createFramebuffer();
       const alocaCena = (w: number, h: number) => {
+        cw = w;
+        ch = h;
         gl.bindTexture(gl.TEXTURE_2D, texCena);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -219,6 +223,9 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const menos = matchMedia("(prefers-reduced-motion: reduce)");
       const ponteiro = { x: 0, y: 0 };
       const mx = { v: 0, vel: 0 }, my = { v: 0, vel: 0 }, foco = { v: 1, vel: 0 };
+      // qualidade: 1 no começo; se o aparelho não aguenta, cai um degrau (menos pixels) e, no último, para
+      // a animação e fica o quadro parado, que é a mesma cena
+      let qualidade = 1, lentos = 0, medidos = 0, gasto = 0, parado = false;
       let w = 0, h = 0, alvoY = 0.4, ladoE = 0, ladoD = 1, naTela = false, quadro = 0, ultimo = 0, andou = 0, pronto = false, dpr = 1;
       // onde fica a gota (pixels da tela, de baixo para cima) e quantos pixels vale uma unidade dela
       const g = { cx: 0, cy: 0, esc: 1 };
@@ -226,8 +233,26 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       const desenha = (agora: number) => {
         quadro = 0;
         // a transformação em curso termina mesmo depois dos 200 s, para a cena não parar no meio
-        const anima = naTela && !document.hidden && !menos.matches && (andou < 200 || mudando);
-        const dt = ultimo && anima ? Math.min((agora - ultimo) / 1000, 0.1) : 0;
+        const anima = naTela && !document.hidden && !menos.matches && !parado && (andou < 200 || mudando);
+        const real = ultimo && anima ? (agora - ultimo) / 1000 : 0;
+        const dt = Math.min(real, 0.1);
+        // a cada 40 quadros, ou 1,5 s no aparelho muito lento: mais da metade acima de 28 ms (abaixo de ~35
+        // quadros por segundo) é aparelho fraco
+        if (real > 0 && agora > 2000) {
+          medidos++;
+          gasto += real;
+          if (real > 0.028) lentos++;
+          if (medidos === 40 || gasto > 1.5) {
+            if (lentos * 2 > medidos) {
+              if (qualidade > 0.5) {
+                qualidade -= 0.25;
+                // desenha já neste quadro: trocar o tamanho apaga a tela, e esperar o próximo piscaria
+                mede();
+              } else parado = true;
+            }
+            medidos = lentos = gasto = 0;
+          }
+        }
         ultimo = agora;
         andou += dt;
         mola(mx, ponteiro.x, 0.6, dt);
@@ -251,7 +276,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbCena);
-        gl.viewport(0, 0, w, h);
+        gl.viewport(0, 0, cw, ch);
         gl.useProgram(agua.p);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -261,9 +286,11 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform3f(agua.u("fundo"), fundo[0], fundo[1], fundo[2]);
         gl.uniform1f(agua.u("forca"), 22 * dpr);
         gl.uniform1f(agua.u("escala"), dpr);
+        gl.uniform1f(agua.u("amplia"), w / cw);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, w, h);
         gl.useProgram(go.p);
         gl.bindTexture(gl.TEXTURE_2D, texCena);
         gl.uniform1i(go.u("cena"), 0);
@@ -294,13 +321,16 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       };
 
       const mede = () => {
-        const nitidez = Math.min(devicePixelRatio, 2);
-        w = Math.max(1, Math.round(el.clientWidth * nitidez));
-        h = Math.max(1, Math.round(el.clientHeight * nitidez));
+        // a tela final (onde a gota é desenhada) fica nítida; a água por trás é macia e vai em até 1 pixel
+        // por pixel da página, o que em tela de alta densidade corta três quartos do trabalho sem diferença à vista
+        const nitidez = Math.min(devicePixelRatio, 2 * qualidade);
+        w = Math.max(1, Math.round(el.clientWidth * Math.max(nitidez, 1)));
+        h = Math.max(1, Math.round(el.clientHeight * Math.max(nitidez, 1)));
         cv.width = w;
         cv.height = h;
-        alocaLuz(w, h);
-        alocaCena(w, h);
+        const cena = Math.min(devicePixelRatio, qualidade);
+        alocaCena(Math.max(1, Math.round(el.clientWidth * cena)), Math.max(1, Math.round(el.clientHeight * cena)));
+        alocaLuz(cw, ch);
         // lido aqui e não a cada quadro: ler o layout no meio da animação obriga a recalcular a página
         dpr = w / el.clientWidth;
         // offsetTop ignora o transform da entrada (o Painel sobe 16 px): mede onde ele vai assentar, sem a gota pular depois
