@@ -90,6 +90,9 @@ float altura(vec2 p) {
 void main() {
   // a cena pode ter menos pixels que a tela: as contas seguem nos pixels da tela, para o desenho não mudar
   vec2 px = gl_FragCoord.xy * amplia;
+  // onde não chega luz (embaixo do título, atrás do Painel) a água é só o fundo: pula as ondas, que são o
+  // grosso da conta. Perto daí a onda quase não desvia, então o resultado é o mesmo
+  if (dot(texture(luz, uv).rgb, vec3(1.0)) < 0.003) { cor = vec4(fundo + (hash(px * 1.37) - hash(px * 0.71 + 5.0)) / 255.0, 1.0); return; }
   // vista de baixo, a superfície fica em perspectiva: as ondas achatam e encolhem perto dela
   float perto = smoothstep(0.5, 1.0, uv.y);
   vec2 p = vec2(px.x / 170.0, px.y / mix(170.0, 70.0, perto));
@@ -131,27 +134,31 @@ void main() {
   cor = vec4(c, 1.0);
 }`;
 
+// Monta sem perguntar se deu certo: a pergunta espera a montagem terminar, e a da gota levava segundos no
+// celular com a página congelada. Quem confere é `confere`, depois que `montado` diz que acabou.
 function programa(gl: WebGL2RenderingContext, frag: string) {
   const sh = (tipo: number, src: string) => {
     const s = gl.createShader(tipo)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
     return s;
   };
   const p = gl.createProgram()!;
+  const fs = sh(gl.FRAGMENT_SHADER, frag);
   gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag));
+  gl.attachShader(p, fs);
   gl.bindAttribLocation(p, 0, "p");
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "programa");
+  const confere = () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(p) || "programa");
+  };
   // o endereço de cada uniform é pedido uma vez só; perguntar a cada quadro custa uma ida ao driver
   const locais = new Map<string, WebGLUniformLocation | null>();
   const u = (n: string) => {
     if (!locais.has(n)) locais.set(n, gl.getUniformLocation(p, n));
     return locais.get(n)!;
   };
-  return { p, u };
+  return { p, u, confere };
 }
 
 // mola criticamente amortecida: segue o alvo sem passar dele e sem tranco
@@ -176,6 +183,11 @@ export function LuzAgua({ className = "" }: { className?: string }) {
     let parar = () => {};
     try {
       const luz = programa(gl, LUZ), agua = programa(gl, AGUA), go = programa(gl, ORBITA);
+      // com a extensão, o navegador monta em outra linha de execução e avisa quando terminou; sem ela, a
+      // primeira pergunta espera, como antes
+      const paralelo = gl.getExtension("KHR_parallel_shader_compile");
+      let montado = false;
+      const terminou = () => !paralelo || [luz, agua, go].every((x) => gl.getProgramParameter(x.p, paralelo.COMPLETION_STATUS_KHR));
       // a gota: o roteiro e o que vai para o shader a cada quadro (gotinhas, o rastro de cada uma e as sementes)
       const orb = criaOrbita();
       const posO = new Float32Array(MAX_ORBITA * 4), rab1 = new Float32Array(MAX_ORBITA * 4), rab2 = new Float32Array(MAX_ORBITA * 4), sem = new Float32Array(MAX_ORBITA * 4);
@@ -232,16 +244,30 @@ export function LuzAgua({ className = "" }: { className?: string }) {
 
       const desenha = (agora: number) => {
         quadro = 0;
+        if (!montado) {
+          if (!terminou()) {
+            quadro = requestAnimationFrame(desenha);
+            return;
+          }
+          try {
+            [luz, agua, go].forEach((x) => x.confere());
+          } catch (erro) {
+            console.error("luz-agua:", erro); // fica o degradê em CSS
+            return;
+          }
+          montado = true;
+          ultimo = 0;
+        }
         // a transformação em curso termina mesmo depois dos 200 s, para a cena não parar no meio
         const anima = naTela && !document.hidden && !menos.matches && !parado && (andou < 200 || mudando);
         const real = ultimo && anima ? (agora - ultimo) / 1000 : 0;
         const dt = Math.min(real, 0.1);
-        // a cada 40 quadros, ou 1,5 s no aparelho muito lento: mais da metade acima de 28 ms (abaixo de ~35
-        // quadros por segundo) é aparelho fraco
+        // a cada 40 quadros, ou 1,5 s no aparelho muito lento: mais da metade acima de 45 ms (abaixo de ~22
+        // quadros por segundo) é aparelho fraco; o celular em economia de bateria trava em 30 e não conta
         if (real > 0 && agora > 2000) {
           medidos++;
           gasto += real;
-          if (real > 0.028) lentos++;
+          if (real > 0.045) lentos++;
           if (medidos === 40 || gasto > 1.5) {
             if (lentos * 2 > medidos) {
               if (qualidade > 0.5) {
@@ -308,6 +334,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform4fv(go.u("gotasV"), rab1);
         gl.uniform4fv(go.u("gotasR"), rab2);
         gl.uniform1f(go.u("alcance"), o.alcance);
+        gl.uniform1i(go.u("um"), 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         if (!pronto) {
@@ -321,14 +348,14 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       };
 
       const mede = () => {
-        // a tela final (onde a gota é desenhada) fica nítida; a água por trás é macia e vai em até 1 pixel
-        // por pixel da página, o que em tela de alta densidade corta três quartos do trabalho sem diferença à vista
+        // a água em 1 pixel por pixel da página ficava borrada no celular (tela 3x): ela volta à nitidez da
+        // tela, e quem economiza é o pulo das ondas onde não há luz e o degrau de qualidade no aparelho lento
         const nitidez = Math.min(devicePixelRatio, 2 * qualidade);
         w = Math.max(1, Math.round(el.clientWidth * Math.max(nitidez, 1)));
         h = Math.max(1, Math.round(el.clientHeight * Math.max(nitidez, 1)));
         cv.width = w;
         cv.height = h;
-        const cena = Math.min(devicePixelRatio, qualidade);
+        const cena = Math.min(devicePixelRatio, 2 * qualidade);
         alocaCena(Math.max(1, Math.round(el.clientWidth * cena)), Math.max(1, Math.round(el.clientHeight * cena)));
         alocaLuz(cw, ch);
         // lido aqui e não a cada quadro: ler o layout no meio da animação obriga a recalcular a página

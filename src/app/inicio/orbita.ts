@@ -209,6 +209,9 @@ uniform vec4 gotasV[${MAX_ORBITA}]; // o rastro: onde ela estava há 0,05 s e o 
 uniform vec4 gotasR[${MAX_ORBITA}]; // e há 0,1 s
 uniform int nGotas;
 uniform float alcance;
+// vale sempre 1. Multiplicar o limite de um laço por ele impede o compilador de desenrolar o laço e copiar
+// a forma inteira a cada volta: era isso que fazia o programa levar segundos para montar e travava a página
+uniform int um;
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
@@ -278,7 +281,7 @@ int perto[12];
 int nPerto = 0;
 void escolhePerto(vec2 o) {
   nPerto = 0;
-  for (int i = 0; i < ${MAX_ORBITA}; i++) {
+  for (int i = 0; i < ${MAX_ORBITA} * um; i++) {
     if (i >= nGotas || nPerto >= 12) break;
     vec4 g = gotas[i];
     vec2 oc = o * (5.0 - g.z) / 5.0;
@@ -291,7 +294,7 @@ void escolhePerto(vec2 o) {
 // as bolhas de água em volta das sementes, fundidas entre si como líquido
 float bolhas(vec3 p) {
   float s = 1e3;
-  for (int i = 0; i < ${MAX_ORBITA}; i++) {
+  for (int i = 0; i < ${MAX_ORBITA} * um; i++) {
     vec4 c = sementes[i];
     if (c.w > 0.0) s = smin(s, length(p - c.xyz) - c.w, 0.18);
   }
@@ -319,7 +322,7 @@ float mapa(vec3 p) {
     d = smin(d, di, 0.22);
   }
   // as gotinhas: cada uma esticada para trás na direção em que voa; perto, se fundem com o corpo e entre si
-  for (int k = 0; k < 12; k++) {
+  for (int k = 0; k < 12 * um; k++) {
     if (k >= nPerto) break;
     int i = perto[k];
     vec4 g = gotas[i], a = gotasV[i], b = gotasR[i];
@@ -342,8 +345,13 @@ float mapa(vec3 p) {
   return d;
 }
 vec3 normal(vec3 p) {
-  const vec2 e = vec2(0.003, -0.003);
-  return normalize(e.xyy * mapa(p + e.xyy) + e.yyx * mapa(p + e.yyx) + e.yxy * mapa(p + e.yxy) + e.xxx * mapa(p + e.xxx));
+  // as quatro pontas de um tetraedro, num laço só para a forma ser montada uma vez
+  vec3 n = vec3(0.0);
+  for (int i = 0; i < 4 * um; i++) {
+    vec3 e = i == 0 ? vec3(1, -1, -1) : i == 1 ? vec3(-1, -1, 1) : i == 2 ? vec3(-1, 1, -1) : vec3(1);
+    n += e * mapa(p + e * 0.003);
+  }
+  return normalize(n);
 }
 // o estúdio que a água reflete: duas janelas de luz macia, uma borda clara embaixo e o resto azul bem escuro
 vec3 estudio(vec3 r) {
@@ -360,7 +368,7 @@ vec4 amostra(vec2 fc, out float borda) {
   vec3 ro = vec3(0.0, 0.0, 5.0), rd = normalize(vec3(o, 0.0) - ro);
   float tt = 2.4, dmin = 1e3, px = 1.5 / escala;
   bool bateu = false;
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < 80 * um; i++) {
     float d = mapa(ro + rd * tt);
     dmin = min(dmin, d);
     if (d < 0.0012) { bateu = true; break; }
@@ -369,7 +377,7 @@ vec4 amostra(vec2 fc, out float borda) {
   }
   float cobre = bateu ? 1.0 : 1.0 - smoothstep(0.0, px * 0.5, dmin);
   if (cobre <= 0.0) { borda = 1.0 - step(px * 2.0, dmin); return vec4(0.0); }
-  for (int i = 0; i < 2; i++) tt += mapa(ro + rd * tt);
+  for (int i = 0; i < 2 * um; i++) tt += mapa(ro + rd * tt);
   vec3 p = ro + rd * tt, n = normal(p);
   float cosv = max(dot(-rd, n), 0.0);
   borda = 1.0 - cobre;
@@ -377,17 +385,17 @@ vec4 amostra(vec2 fc, out float borda) {
   // a lente: entra dobrando, atravessa por dentro e sai dobrando; o fundo aparece menor e de cabeça para baixo
   vec3 rr = refract(rd, n, 1.0 / 1.333);
   vec3 q = p - n * 0.004;
-  for (int i = 0; i < 44; i++) {
+  for (int i = 0; i < 44 * um; i++) {
     float d = -mapa(q);
     if (d < 0.0015) break;
     q += rr * max(d * 0.85, 0.008);
   }
-  for (int i = 0; i < 3; i++) q -= rr * mapa(q);
+  for (int i = 0; i < 3 * um; i++) q -= rr * mapa(q);
   vec3 n2 = -normal(q);
   vec3 c = vec3(0.0);
   float preso = 0.0;
   const float FUNDO_Z = -10.0;
-  for (int k = 0; k < 3; k++) {
+  for (int k = 0; k < 3 * um; k++) {
     float ior = k == 0 ? 1.326 : k == 1 ? 1.333 : 1.342;
     vec3 sai = refract(rr, n2, ior);
     if (dot(sai, sai) < 0.01) { sai = reflect(rr, n2); preso += 1.0 / 3.0; }
@@ -424,7 +432,7 @@ void main() {
   float rc = 1.75 * max(corpo.x, corpo.y);
   if (nPerto == 0 && dot(o, o) > rc * rc) { cor = vec4(fundo, 1.0); return; }
   vec4 a = vec4(0.0), soma = vec4(0.0);
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 5 * um; i++) {
     vec2 d = i == 0 ? vec2(0.0) : i == 1 ? vec2(-0.375, 0.125) : i == 2 ? vec2(0.125, 0.375) : i == 3 ? vec2(0.375, -0.125) : vec2(-0.125, -0.375);
     float borda;
     vec4 s = amostra(fc + d, borda);
