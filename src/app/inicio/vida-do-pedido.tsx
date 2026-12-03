@@ -104,7 +104,7 @@ export function VidaDoPedido() {
                   <Globe size={11} strokeWidth={2.25} /> Site
                 </span>
               </p>
-              <p className="mt-0.5 text-[13px] text-muted">Bar do Zé · Rua das Acácias, 120 · Centro</p>
+              <p className="mt-0.5 text-[13px] text-muted">Bar do Zé · Rua das Acácias, 120<span className="max-sm:hidden"> · Centro</span></p>
             </div>
             <span key={status + (etapa === 4 ? "a" : "")} className="pv-troca shrink-0">
               <StatusBadge status={status} />

@@ -43,11 +43,12 @@ export default function Inicio() {
             <p style={atraso(90)} className="hero-in mt-5 max-w-[34rem] text-[16px] leading-relaxed text-muted sm:text-[18px]">
               Feito para revendas de água e gás, até o fechamento do caixa.
             </p>
-            <div style={atraso(160)} className="hero-in mt-8 flex flex-wrap gap-3">
-              <Link href="/cadastro" className="btn btn-primary h-11 px-5 text-[15px]">
+            {/* no celular os dois dividem a linha: o bloco fecha nas duas margens, sem vão à direita */}
+            <div style={atraso(160)} className="hero-in mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+              <Link href="/cadastro" className="btn btn-primary h-11 justify-center px-2 text-[15px] sm:px-5">
                 Criar conta <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-              <a href="#como-funciona" className="btn h-11 px-5 text-[15px]">Ver como funciona</a>
+              <a href="#como-funciona" className="btn h-11 justify-center px-2 text-[15px] whitespace-nowrap sm:px-5">Ver como funciona</a>
             </div>
           </div>
           <div style={atraso(260)} className="hero-in mx-auto mt-16 max-w-6xl px-4 sm:mt-20 sm:px-6">

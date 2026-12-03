@@ -270,7 +270,7 @@ export function Mosaico() {
   return (
     <section
       style={{ "--luz": "color-mix(in srgb, var(--marca) 45%, var(--chama))" } as React.CSSProperties}
-      className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pb-36"
+      className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 sm:pb-36"
     >
       <p className="text-[13px] font-medium text-accent">Os detalhes</p>
       <h2 className="mt-3 max-w-[22ch] text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] text-balance sm:text-[2.75rem]">

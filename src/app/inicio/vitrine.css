@@ -374,7 +374,10 @@
 @media (max-width: 1023px) {
   .vp-etapas {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* cada aba da largura do nome, com o vão igual entre elas: em colunas iguais "Separação" encostava em "Rota" */
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    column-gap: 12px;
     border-left: 0;
     border-bottom: 1px solid color-mix(in srgb, white 10%, transparent);
   }
@@ -391,7 +394,7 @@
   }
   .vp-etapa::before {
     left: 0;
-    right: 8px;
+    right: 0;
     top: auto;
     bottom: -1px;
     width: auto;

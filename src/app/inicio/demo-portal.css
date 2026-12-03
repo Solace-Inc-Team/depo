@@ -29,11 +29,9 @@
   letter-spacing: -0.02em;
 }
 
-/* os dígitos têm largura reservada: o total cresce sem empurrar o R$ */
+/* o R$ fica colado no número; com largura reservada, o "0,00" deixava um vão no meio */
 .dp .dp-total__digitos {
-  min-width: 4.8ch;
-  justify-content: flex-end;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* as duas telas ocupam o mesmo lugar e trocam com um fade e uma subida curta */

@@ -194,7 +194,8 @@ export function PainelTrabalhando() {
               <LiveNumber value={vendido.entregues} /> entregues · <span className="text-ok">+12% que ontem</span>
             </p>
           </div>
-          <div className="p-4">
+          {/* o divide-x põe borda no fim de quem não é o último; no celular o terceiro some e a borda sobrava */}
+          <div className="p-4 max-sm:border-e-0">
             <p className="text-[12px] text-muted">Dinheiro na rua</p>
             <LiveNumber value={naRua} cents className="mt-1 text-[22px] font-semibold tracking-[-0.03em]" />
             <p className="mt-1 text-[12px] text-muted">

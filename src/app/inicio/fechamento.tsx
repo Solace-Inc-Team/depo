@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { StatusSistema } from "@/components/status-sistema";
 import { DIAS_GRATIS, INCLUSO, PRECO, WHATSAPP, linkWhatsApp } from "./contato";
 import { Peca } from "./peca";
 import { FechoDia } from "./fecho-dia";
@@ -99,7 +98,6 @@ export function Fechamento() {
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Logo size={18} />
             <span>Um produto Solace.</span>
-            <StatusSistema />
           </span>
           <nav aria-label="Rodapé" className="flex gap-5">
             <Link href="/termos" className="alvo hover:text-fg">Termos de uso</Link>
