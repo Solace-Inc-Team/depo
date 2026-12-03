@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { MAX_ORBITA, ORBITA, criaOrbita } from "./orbita";
+import { CICLO, MAX_ORBITA, ORBITA, criaOrbita } from "./orbita";
 
 // A superfície da água vista de baixo. Mesmo método da abertura da Raycast (uma cena de luz simples desenhada
 // em baixa resolução e depois vista através de um material físico), com o material trocado por água.
@@ -126,9 +126,6 @@ void main() {
   // exposição e curva de filme: os claros saturam suave em vez de virar uma mancha branca chapada
   c *= 1.15;
   c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
-  // granulado só nos tons médios, como filme
-  float meio = smoothstep(0.015, 0.2, lum) * (1.0 - smoothstep(0.6, 1.0, lum));
-  c += (hash(px + fract(t * 7.0) * 113.0) - 0.5) * 0.04 * meio;
   c = fundo + c;
   c += (hash(px * 1.37) - hash(px * 0.71 + 5.0)) / 255.0;
   cor = vec4(c, 1.0);
@@ -170,7 +167,7 @@ function mola(s: { v: number; vel: number }, alvo: number, tempo: number, dt: nu
 }
 
 /** Fundo da abertura. A luz nasce na borda de cima do elemento marcado com data-luz-ancora, na mesma seção. */
-export function LuzAgua({ className = "" }: { className?: string }) {
+export function LuzAgua({ className = "", gravar = false }: { className?: string; gravar?: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
 
@@ -279,6 +276,11 @@ export function LuzAgua({ className = "" }: { className?: string }) {
           }
         }
         ultimo = agora;
+        passa(dt);
+        if (anima) pede();
+      };
+      // anda dt segundos e desenha; a gravação chama direto, com 1/60 s exato por quadro
+      const passa = (dt: number) => {
         andou += dt;
         const t = 40 + andou;
         if (dt > 0) mudando = orb.passo(dt);
@@ -318,8 +320,8 @@ export function LuzAgua({ className = "" }: { className?: string }) {
         gl.uniform1i(go.u("cena"), 0);
         gl.uniform2f(go.u("res"), w, h);
         gl.uniform1f(go.u("t"), t);
-        // flutuando: sobe e desce devagar
-        gl.uniform2f(go.u("centro"), g.cx, g.cy + Math.sin(t * 0.7) * g.esc * 0.04);
+        // flutuando: sobe e desce devagar, três vezes por volta do roteiro, para o vídeo emendar sem pulo
+        gl.uniform2f(go.u("centro"), g.cx, g.cy + Math.sin((andou / CICLO) * Math.PI * 6) * g.esc * 0.04);
         gl.uniform1f(go.u("escala"), g.esc);
         gl.uniform4f(go.u("corpo"), o.sA, o.sB, o.item, 0);
         gl.uniform4fv(go.u("sementes"), sem);
@@ -337,11 +339,21 @@ export function LuzAgua({ className = "" }: { className?: string }) {
           pronto = true;
           cv.dataset.pronto = "";
         }
-        if (anima) pede();
       };
       const pede = () => {
+        if (gravando) return;
         if (!quadro) quadro = requestAnimationFrame(desenha);
       };
+      // gravação do vídeo da abertura (só no desenvolvimento, com ?gravar no endereço): nada anda sozinho;
+      // o script de gravação pede cada quadro e lê a imagem na hora
+      const gravando = gravar;
+      if (gravando) {
+        (window as unknown as { luzAgua: unknown }).luzAgua = {
+          pronto: () => terminou() && ([luz, agua, go].forEach((x) => x.confere()), (montado = true)),
+          quadro: (dt: number) => passa(dt),
+          gota: () => ({ ...g, w, h, topo: (1 - alvoY) * el.clientHeight, ciclo: CICLO }),
+        };
+      }
 
       const mede = () => {
         // a água em 1 pixel por pixel da página ficava borrada no celular (tela 3x): ela volta à nitidez da
@@ -407,7 +419,7 @@ export function LuzAgua({ className = "" }: { className?: string }) {
       console.error("luz-agua:", erro); // fica o degradê em CSS
     }
     return () => parar();
-  }, []);
+  }, [gravar]);
 
   return (
     <div ref={caixa} aria-hidden="true" className={`luz-agua ${className}`}>

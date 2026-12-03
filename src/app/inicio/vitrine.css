@@ -16,6 +16,20 @@
 .luz-agua canvas[data-pronto] {
   opacity: 1;
 }
+/* o vídeo da abertura: centrado, do tamanho que a página pede (fundo-video.tsx), apagando embaixo; mais
+   largo que a gravação, as laterais também se apagam no fundo */
+.fundo-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, black 72%, transparent);
+}
+.fundo-video[data-largo] {
+  mask-image: linear-gradient(to bottom, black 72%, transparent), linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-composite: intersect;
+}
 
 .vitrine-topo {
   overflow: clip;

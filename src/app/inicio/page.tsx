@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { PainelTrabalhando } from "./painel-trabalhando";
-import { LuzAgua } from "./luz-agua";
+import { FundoVideo } from "./fundo-video";
 import { VidaDoPedido } from "./vida-do-pedido";
 import { Mosaico } from "./mosaico";
 import { Fechamento, PrecoPerguntas } from "./fechamento";
@@ -34,7 +34,7 @@ export default function Inicio() {
 
       <main>
         <section className="vitrine-topo relative isolate -mt-14 pt-14">
-          <LuzAgua className="absolute inset-0 -z-10" />
+          <FundoVideo className="absolute inset-0 -z-10" />
           {/* no celular a faixa de cima é da gota: ela fica sozinha entre o cabeçalho e o título */}
           <div className="mx-auto max-w-6xl px-4 pt-36 sm:px-6 sm:pt-28">
             <h1 style={atraso(0)} className="vitrine-titulo hero-in">

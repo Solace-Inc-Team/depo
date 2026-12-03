@@ -21,7 +21,7 @@ const ETAPAS: Etapa[] = [
   { tipo: "volta", item: BOTIJAO },
 ];
 const dura = (e: Etapa) => (e.tipo === "segura" ? SEGURA : e.tipo === "ida" ? IDA : VOLTA);
-const CICLO = ETAPAS.reduce((s, e) => s + dura(e), 0);
+export const CICLO = ETAPAS.reduce((s, e) => s + dura(e), 0);
 
 // sorteio com semente: o mesmo desenho em toda visita
 function sorteio(semente: number) {
