@@ -42,6 +42,9 @@ const actionLabel: Record<string, string> = {
   "pedido.pix_vencido": "Cancelado: Pix não pago no prazo",
   "pedido.pix_devolvido": "Pix devolvido ao cliente",
   "pedido.estornar": "Pedido estornado",
+  "pedido.vazio_ficou": "O vazio ficou com o cliente, a buscar",
+  "pedido.vazio_desfeito": "Vazio a buscar desfeito: o acerto da volta foi estornado",
+  "pedido.vazio_buscado": "Vazio buscado no cliente",
 };
 
 export default async function Pedido({ params }: PageProps<"/pedidos/[id]">) {
@@ -106,6 +109,11 @@ export default async function Pedido({ params }: PageProps<"/pedidos/[id]">) {
                     <td>
                       {i.name}
                       {!i.returnsEmpty && <p className="text-sm text-muted">sem troca de vasilhame</p>}
+                      {i.emptiesPending > 0 && (
+                        <Link href="/entregas#vazios" className="block text-sm font-medium text-warn-fg hover:underline">
+                          {i.emptiesPending} {i.emptiesPending === 1 ? "vazio ficou" : "vazios ficaram"} com o cliente, a buscar
+                        </Link>
+                      )}
                     </td>
                     <td className="num text-right">
                       {i.deliveredQuantity !== null && i.deliveredQuantity !== i.quantity ? (

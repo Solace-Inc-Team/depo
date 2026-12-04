@@ -1,0 +1,1 @@
+ALTER TABLE "order_items" ADD COLUMN "empties_pending" integer DEFAULT 0 NOT NULL;

@@ -15,7 +15,7 @@ import { DomainError } from "@/lib/ctx";
 import { formatBRL, parseBRL } from "@/lib/money";
 import { clientIp, siteUrl } from "@/lib/request";
 import type { ActionState } from "@/components/action-form";
-import { createOrder, dispatchOrders, deliverOrder, cancelOrder, refundOrder, newOrderSchema, reportOccurrence, reassignOrder, confirmPix, marcarPixDevolvido, pedidoDoEnvio } from "@/domain/orders";
+import { createOrder, dispatchOrders, deliverOrder, cancelOrder, refundOrder, newOrderSchema, reportOccurrence, reassignOrder, confirmPix, marcarPixDevolvido, pedidoDoEnvio, buscarVazio } from "@/domain/orders";
 import { inscreverAviso, placePortalOrder, portalOrderSchema, portalTenant } from "@/domain/portal";
 import { conectarMercadoPago, desconectarMercadoPago, liberarSemPix, pixDoPedido } from "@/domain/pix";
 import { cancelarConta, criarConta, pagarConta } from "@/domain/contas";
@@ -444,7 +444,22 @@ export async function cashEntryAction(fd: FormData) {
 export async function settleTripAction(fd: FormData) {
   const user = await requireUser("dono", "caixa");
   if (!z.uuid().safeParse(str(fd, "tripId")).success || !z.uuid().safeParse(str(fd, "shiftId")).success) return { error: "Volta não encontrada." };
-  return run(() => settleTrip(user, str(fd, "shiftId"), str(fd, "tripId"), money(fd, "counted")!, str(fd, "notes")), ["/"], "Volta acertada.");
+  // vazio:<item> = quantos vazios ficaram com o cliente naquela entrega
+  const vazios = () =>
+    Object.fromEntries(
+      [...fd.keys()]
+        .filter((k) => k.startsWith("vazio:") && z.uuid().safeParse(k.slice(6)).success)
+        // uma volta tem poucas entregas: um formulário com centenas de chaves não é da tela
+        .slice(0, 200)
+        .map((k) => [k.slice(6), int(fd, k)]),
+    );
+  return run(() => settleTrip(user, str(fd, "shiftId"), str(fd, "tripId"), money(fd, "counted")!, str(fd, "notes"), vazios()), ["/"], "Volta acertada.");
+}
+
+export async function buscarVazioAction(fd: FormData) {
+  const user = await requireUser("dono", "atendente", "caixa");
+  if (!z.uuid().safeParse(str(fd, "itemId")).success) return { error: "Vasilhame não encontrado." };
+  return run(() => buscarVazio(user, str(fd, "itemId"), int(fd, "quantidade")), ["/"], str(fd, "quantidade") === "1" ? "Vazio de volta na loja." : "Vazios de volta na loja.");
 }
 
 export async function voidCashEntryAction(fd: FormData) {

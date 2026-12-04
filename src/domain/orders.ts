@@ -480,8 +480,9 @@ export async function refundOrder(ctx: Ctx, input: { orderId: string; reason: st
         if (!qty) continue;
         const base = { productId: i.productId, driverId: null, orderId: o.id, reason: `estorno pedido #${o.number}` };
         await move(tx, c, { ...base, state: "cheio", quantity: qty }, name(i.productId));
-        // o cliente recebe de volta o vazio que tinha entregado na troca
-        if (i.returnsEmpty) await move(tx, c, { ...base, state: "vazio", quantity: -qty }, name(i.productId));
+        // o cliente recebe de volta o vazio que tinha entregado na troca; o que ficou com ele já não está na loja
+        if (i.returnsEmpty) await move(tx, c, { ...base, state: "vazio", quantity: -(qty - i.emptiesPending) }, name(i.productId));
+        if (i.emptiesPending) await tx.update(orderItems).set({ emptiesPending: 0 }).where(eq(orderItems.id, i.id));
       }
     }
 
@@ -502,5 +503,23 @@ export async function refundOrder(ctx: Ctx, input: { orderId: string; reason: st
       if (linhas.length) await tx.insert(expenses).values(linhas);
     }
     await audit(tx, ctx, "pedido.estornar", "order", o.id, input);
+  });
+}
+
+/** Buscaram no cliente o vazio que tinha ficado com ele: volta para a loja e sai da lista de vazios a buscar. */
+export async function buscarVazio(ctx: Ctx, itemId: string, quantidade: number) {
+  assertRole(ctx, "dono", "atendente", "caixa");
+  await tenantTransaction(ctx, async (tx) => {
+    const [ref] = await tx.select({ orderId: orderItems.orderId }).from(orderItems).where(and(eq(orderItems.id, itemId), eq(orderItems.tenantId, ctx.tenantId)));
+    if (!ref) throw new DomainError("Vasilhame não encontrado.");
+    // o pedido primeiro, depois o item: a mesma ordem do estorno e do acerto, para um não esperar o outro para sempre
+    const { o, name, c } = await loadOrder(tx, ctx, ref.orderId);
+    const [i] = await tx.select().from(orderItems).where(eq(orderItems.id, itemId)).for("update");
+    if (!i.emptiesPending) throw new DomainError("Este vazio já foi buscado.");
+    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > i.emptiesPending)
+      throw new DomainError(`Informe de 1 a ${i.emptiesPending} ${i.emptiesPending === 1 ? "vazio" : "vazios"}.`);
+    await tx.update(orderItems).set({ emptiesPending: i.emptiesPending - quantidade }).where(eq(orderItems.id, i.id));
+    await move(tx, c, { productId: i.productId, state: "vazio", quantity: quantidade, driverId: null, orderId: o.id, reason: `vazio buscado no cliente, pedido #${o.number}` }, name(i.productId));
+    await audit(tx, ctx, "pedido.vazio_buscado", "order", o.id, { itemId, quantidade });
   });
 }

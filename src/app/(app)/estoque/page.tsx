@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { Package, Plus } from "lucide-react";
 import { listProducts, listSuppliers, recentMovements, stockOverview, variacaoCheiosPorDia, vendidosPorProduto } from "@/domain/queries";
@@ -204,7 +205,12 @@ export default async function Estoque() {
                 {/* traço só quando não se aplica (produto que não volta); zero é zero */}
                 <td data-rotulo="Avariados" className={`num text-right text-xl ${p.damaged ? "text-warn-fg" : "text-muted"}`}>{p.damaged}</td>
                 <td data-rotulo="Total de vasilhames" className="num text-right text-xl text-muted">
-                  {p.returnable ? p.fullStore + p.emptyStore + p.fullTransit + p.emptyTransit + p.damaged : "-"}
+                  {p.returnable ? p.fullStore + p.emptyStore + p.fullTransit + p.emptyTransit + p.damaged + p.emptyCustomers : "-"}
+                  {p.emptyCustomers > 0 && (
+                    <Link href="/entregas#vazios" className="block text-sm whitespace-nowrap text-accent underline-offset-2 hover:underline">
+                      {p.emptyCustomers} {p.emptyCustomers === 1 ? "vazio" : "vazios"} a buscar
+                    </Link>
+                  )}
                 </td>
               </tr>
               );

@@ -79,9 +79,10 @@ function tables(t: string): Record<string, { header: string[]; query: SQL }> {
         where o.tenant_id = ${t} order by o.number`,
     },
     "itens_dos_pedidos.csv": {
-      header: ["Pedido", "Produto", "Quantidade pedida", "Quantidade entregue", "Preço unitário (R$)", "Cliente devolveu vazio", "Comodato"],
+      // "Troca de vazio" diz se a venda era na troca; os que o cliente ainda não devolveu vêm na coluna seguinte
+      header: ["Pedido", "Produto", "Quantidade pedida", "Quantidade entregue", "Preço unitário (R$)", "Troca de vazio", "Vazios ainda com o cliente", "Comodato"],
       query: sql`
-        select o.number, p.name, i.quantity, coalesce(i.delivered_quantity, i.quantity), ${money("i.unit_price_cents")}, ${yes("i.returns_empty")}, ${yes("i.loan")}
+        select o.number, p.name, i.quantity, coalesce(i.delivered_quantity, i.quantity), ${money("i.unit_price_cents")}, ${yes("i.returns_empty")}, i.empties_pending, ${yes("i.loan")}
         from order_items i join orders o on o.id = i.order_id join products p on p.id = i.product_id
         where i.tenant_id = ${t} order by o.number`,
     },

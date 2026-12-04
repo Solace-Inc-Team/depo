@@ -10,6 +10,7 @@ import {
   jsonb,
   index,
   uniqueIndex,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -423,9 +424,16 @@ export const orderItems = pgTable("order_items", {
   returnsEmpty: boolean("returns_empty").notNull().default(true),
   // sem vazio para trocar, a loja empresta o vasilhame (comodato) em vez de vender: o cliente fica com o casco sem pagar
   loan: boolean("loan").notNull().default(false),
+  // o cliente ficou com o vazio para usar o resto do gás (ou da água): marcado no acerto da volta, sai do estoque e
+  // fica aqui até alguém buscar
+  emptiesPending: integer("empties_pending").notNull().default(0),
 },
-// os itens são sempre lidos pelo pedido
-(t) => [index("order_items_order_idx").on(t.orderId)]);
+// os itens são sempre lidos pelo pedido; o índice parcial serve à lista de vazios a buscar
+(t) => [
+  index("order_items_order_idx").on(t.orderId),
+  index("order_items_vazio_pendente_idx").on(t.tenantId).where(sql`${t.emptiesPending} > 0`),
+  check("order_items_vazio_pendente_ck", sql`${t.emptiesPending} >= 0`),
+]);
 
 /**
  * Comodato lançado à mão: o que já estava emprestado antes do sistema (sem mexer no estoque) e as

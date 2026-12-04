@@ -2117,3 +2117,84 @@ test("admin vê o gasto do assistente no mês, no total e por empresa; quem não
   await assert.rejects(m.platform.assistenteNoMes({ ...admin, platformAdmin: false }), /permissão/);
   for (const t of [A.t.id, B.t.id]) await db.delete(assistenteUso).where(eq(assistenteUso.tenantId, t));
 });
+
+test("vazio que ficou com o cliente: marcado no acerto da volta, sai do estoque e volta quando buscam", async () => {
+  const { db } = m.db;
+  const { users } = m.schema;
+  const [driver] = await db.insert(users).values({ tenantId: A.t.id, name: "Entregador Vazio", email: `vazio@${A.t.id}.test`, role: "entregador", passwordHash: "x", branchId: A.branch.id }).returning();
+  const caixa = { ...A.ctx, role: "caixa" as const };
+  const comDriver = { tenantId: A.t.id, userId: driver.id, role: "entregador" as const, branchId: A.branch.id };
+  const shift = await m.shifts.openShift(A.ctx, driver.id, 0);
+  const o = await m.orders.createOrder(A.ctx, {
+    mode: "entrega", customerId: A.customer.id, items: [{ productId: A.product.id, quantity: 2, returnsEmpty: true }],
+    paymentMethod: "dinheiro", deliveryFeeCents: 0, changeForCents: null, notes: "", driverId: null,
+  });
+  await m.orders.dispatchOrder(A.ctx, o.id, driver.id);
+  await m.orders.deliverOrder(comDriver, o.id);
+  const estoque = async () => (await m.q.stockOverview(A.t.id, A.branch.id)).find((p) => p.id === A.product.id)!;
+  const antes = await estoque();
+  const [item] = await m.q.itemsForOrders(A.t.id, [o.id]);
+  const [{ tripId }] = (await m.q.listViagens(A.t.id, A.branch.id)).filter((v) => v.driverId === driver.id);
+
+  await assert.rejects(m.shifts.settleTrip(caixa, shift.id, tripId!, o.totalCents, "", { [item.id]: 3 }), /inválida/);
+  await assert.rejects(m.shifts.settleTrip(caixa, shift.id, tripId!, o.totalCents, "", { [crypto.randomUUID()]: 1 }), /não é de uma entrega/);
+  await m.shifts.settleTrip(caixa, shift.id, tripId!, o.totalCents, "", { [item.id]: 1 });
+
+  const meio = await estoque();
+  assert.equal(meio.emptyTransit, antes.emptyTransit - 1, "o vazio que ficou não voltou com o entregador");
+  assert.equal(meio.emptyCustomers, antes.emptyCustomers + 1, "mas continua no total de vasilhames, com o cliente");
+  assert.equal((await m.q.vaziosABuscar(A.t.id, A.branch.id)).find((v) => v.itemId === item.id)?.quantidade, 1);
+  assert.equal((await m.q.vaziosABuscar(B.t.id, B.branch.id)).some((v) => v.itemId === item.id), false, "B não vê o vazio de A");
+
+  await assert.rejects(m.orders.buscarVazio(B.ctx, item.id, 1), /não encontrado/);
+  await m.orders.buscarVazio(caixa, item.id, 1);
+  await assert.rejects(m.orders.buscarVazio(caixa, item.id, 1), /já foi buscado/);
+  const fim = await estoque();
+  assert.equal(fim.emptyStore, meio.emptyStore + 1, "buscado, o vazio entra na loja");
+  assert.equal(fim.emptyCustomers, antes.emptyCustomers);
+  assert.equal((await m.q.vaziosABuscar(A.t.id, A.branch.id)).some((v) => v.itemId === item.id), false);
+});
+
+test("estornar o acerto da volta desfaz o vazio marcado; refeito, conta uma vez só; busca parcial", async () => {
+  const { db } = m.db;
+  const { users, cashEntries, auditLog } = m.schema;
+  const { and, eq, isNull } = await import("drizzle-orm");
+  const [driver] = await db.insert(users).values({ tenantId: A.t.id, name: "Entregador Estorno", email: `vazio-estorno@${A.t.id}.test`, role: "entregador", passwordHash: "x", branchId: A.branch.id }).returning();
+  const caixa = { ...A.ctx, role: "caixa" as const };
+  const comDriver = { tenantId: A.t.id, userId: driver.id, role: "entregador" as const, branchId: A.branch.id };
+  const shift = await m.shifts.openShift(A.ctx, driver.id, 0);
+  const o = await m.orders.createOrder(A.ctx, {
+    mode: "entrega", customerId: A.customer.id, items: [{ productId: A.product.id, quantity: 2, returnsEmpty: true }],
+    paymentMethod: "dinheiro", deliveryFeeCents: 0, changeForCents: null, notes: "", driverId: null,
+  });
+  await m.orders.dispatchOrder(A.ctx, o.id, driver.id);
+  await m.orders.deliverOrder(comDriver, o.id);
+  const estoque = async () => (await m.q.stockOverview(A.t.id, A.branch.id)).find((p) => p.id === A.product.id)!;
+  const pendente = async () => (await m.q.vaziosABuscar(A.t.id, A.branch.id)).find((v) => v.itemId === item.id)?.quantidade ?? 0;
+  const lancamento = async () => (await db.select().from(cashEntries).where(and(eq(cashEntries.shiftId, shift.id), isNull(cashEntries.voidedAt))))[0];
+  const antes = await estoque();
+  const [item] = await m.q.itemsForOrders(A.t.id, [o.id]);
+  const [{ tripId }] = (await m.q.listViagens(A.t.id, A.branch.id)).filter((v) => v.driverId === driver.id);
+
+  await m.shifts.settleTrip(caixa, shift.id, tripId!, o.totalCents, "", { [item.id]: 2 });
+  assert.equal(await pendente(), 2);
+  await m.shifts.voidCashEntry(A.ctx, (await lancamento()).id, "marcou errado");
+  assert.equal(await pendente(), 0, "estornado o acerto, o vazio deixa de estar a buscar");
+  const desfeito = await estoque();
+  assert.equal(desfeito.emptyTransit, antes.emptyTransit, "e volta a estar com o entregador");
+  assert.equal(desfeito.emptyCustomers, antes.emptyCustomers);
+  const hist = await db.select({ action: auditLog.action }).from(auditLog).where(and(eq(auditLog.entity, "order"), eq(auditLog.entityId, o.id)));
+  assert.ok(hist.some((h) => h.action === "pedido.vazio_ficou") && hist.some((h) => h.action === "pedido.vazio_desfeito"), "o histórico do pedido mostra as duas coisas");
+
+  // refeito igual: conta uma vez só
+  await m.shifts.settleTrip(caixa, shift.id, tripId!, o.totalCents, "", { [item.id]: 2 });
+  assert.equal(await pendente(), 2);
+  assert.equal((await estoque()).emptyTransit, antes.emptyTransit - 2);
+
+  await assert.rejects(m.orders.buscarVazio(caixa, item.id, 3), /de 1 a 2 vazios/);
+  await m.orders.buscarVazio(caixa, item.id, 1);
+  assert.equal(await pendente(), 1, "buscou só um: o outro continua na lista");
+  await assert.rejects(m.shifts.voidCashEntry(A.ctx, (await lancamento()).id, "tarde demais"), /já foi buscado/);
+  assert.equal(await pendente(), 1, "o estorno recusado não mexeu em nada");
+  await m.orders.buscarVazio(caixa, item.id, 1);
+});

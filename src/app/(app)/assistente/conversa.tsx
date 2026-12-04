@@ -8,6 +8,8 @@ import { SemanaBarras } from "@/components/semana-barras";
 import { chamarAcao } from "@/components/action-form";
 import { Aparece, useSaida } from "@/components/saida";
 import { perguntarAssistenteAction } from "@/app/actions";
+import Particles from "@/components/particles";
+import { temaEscuro } from "@/lib/tema";
 
 type Turno = {
   chave: number;
@@ -177,6 +179,25 @@ const luzNoPonteiro = (e: React.PointerEvent<HTMLElement>) => {
  * Conversa do dono com o assistente. As respostas anteriores vão junto em cada pergunta (o servidor corta para as
  * últimas, e curtas), então "e ontem?" entende do que se fala sem o histórico crescer sem fim.
  */
+// a nuvem de luz fica centrada no ponto, que sobe ou desce com o texto e a largura da tela; na saída a entrada muda
+// de caixa (vira absoluta), então as medidas param ali e o efeito não pula nem se redesenha
+function centraNoPonto(el: HTMLDivElement | null) {
+  const ponto = el?.querySelector<HTMLElement>(".assistente-fonte");
+  if (!el || !ponto) return;
+  const mede = () => {
+    if (el.dataset.saindo !== undefined) return;
+    const a = el.getBoundingClientRect();
+    const p = ponto.getBoundingClientRect();
+    el.style.setProperty("--ponto-y", `${p.top + p.height / 2 - a.top}px`);
+    el.style.setProperty("--efeito-w", `${a.width}px`);
+    el.style.setProperty("--efeito-h", `${a.height}px`);
+  };
+  const ro = new ResizeObserver(mede);
+  ro.observe(el);
+  mede();
+  return () => ro.disconnect();
+}
+
 export function Conversa({
   dono,
   restamNoComeco,
@@ -202,6 +223,7 @@ export function Conversa({
   const painel = useRef<HTMLElement>(null);
   const voo = useRef<{ pergunta?: DOMRect; ponto?: DOMRect }>({});
   const entrada = useSaida(!turnos.length && !limpando, 320);
+  const escuro = useSyncExternalStore(temaEscuro.assinar, temaEscuro.agora, () => true);
 
   // o quadro vai do lugar onde começa até o pé da tela (acima da barra de baixo, no celular): a caixa de pergunta
   // fica sempre à vista e só a conversa rola. Remede quando a tela ou o aviso do topo mudam a conta. O teclado fica
@@ -323,13 +345,27 @@ export function Conversa({
     <section ref={painel} className="assistente-painel panel flex flex-col overflow-hidden">
       <div ref={area} className="assistente-conversa" data-limpando={limpando || undefined} role="log" aria-live="polite">
         {entrada.montado && (
-          <div className="assistente-entrada" data-saindo={entrada.saindo || undefined}>
-            {/* a luz da tela nasce do ponto: ele acende, o brilho respira e anéis de luz se abrem dele até sumir (Magic
-                Rings do React Bits, em CSS); é a mesma língua do ponto que pulsa enquanto o assistente consulta */}
+          <div ref={centraNoPonto} className="assistente-entrada" data-saindo={entrada.saindo || undefined}>
+            {/* a luz da tela nasce do ponto: ele acende, o brilho respira e pontos de luz vêm dele na direção de quem
+                olha, atraídos pelo ponteiro (Particles do React Bits) */}
+            <div aria-hidden="true" className="assistente-efeito">
+              <Particles
+                particleCount={320}
+                particleSpread={10}
+                speed={0.08}
+                particleColors={escuro ? ["#6d9dff", "#a9c4ff", "#ffffff"] : ["#1747c6", "#3b6be0", "#6d9dff"]}
+                lightMode={!escuro}
+                alphaParticles
+                particleBaseSize={130}
+                glow={0.8}
+                twinkle={0.4}
+                hoverEffect="attract"
+                drift="forward"
+                driftSpeed={0.5}
+                clickBurst={false}
+              />
+            </div>
             <span aria-hidden="true" className="assistente-fonte">
-              <span className="assistente-anel" />
-              <span className="assistente-anel" />
-              <span className="assistente-anel" />
               <span className="assistente-ponto" />
             </span>
             <div className="text-center">

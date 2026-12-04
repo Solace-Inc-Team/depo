@@ -4,7 +4,8 @@ import QRCode from "qrcode";
 import { requireUser } from "@/lib/auth";
 import { isUuid } from "@/lib/ctx";
 import { withTenant } from "@/db";
-import { getOrder, getShift, listDrivers, listOrders, openShiftFor } from "@/domain/queries";
+import { getOrder, getShift, listDrivers, listOrders, openShiftFor, vaziosABuscar } from "@/domain/queries";
+import { buscarTambem } from "@/lib/vazios";
 import { pixDoPedido } from "@/domain/pix";
 import { PrintButton } from "@/components/print-button";
 import { Empty, fmtDateTime, paymentLabel } from "@/components/ui";
@@ -25,6 +26,8 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
       openShiftFor(user.tenantId, entregador),
     ]),
   );
+  // os da filial do turno dele, como na tela de Entregas
+  const aBuscar = await vaziosABuscar(user.tenantId, turno?.branchId ?? user.branchId);
   const d = drivers.find((x) => x.id === entregador);
   if (!d) notFound();
   // o que ele já deve do turno (troco e entregas anteriores): a folha soma com esta rota e bate com o acerto
@@ -90,6 +93,7 @@ export default async function FolhaDaRota({ params }: PageProps<"/entregas/rota/
                     </li>
                   ))}
                 </ul>
+                {buscarTambem(aBuscar, o.customerId, o.id) && <p className="mt-1 text-[13px] font-semibold">{buscarTambem(aBuscar, o.customerId, o.id)}</p>}
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-3">
                   <div className="text-[13px]">
                     <p className="font-medium">

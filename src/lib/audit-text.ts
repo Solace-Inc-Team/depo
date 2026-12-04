@@ -92,6 +92,18 @@ export function descrever(action: string, dados: Dados, nomes: Record<string, st
       l.mudancas.push(["Total", din(d.before), din(d.after)]);
       det(txt(d.note));
       break;
+    case "pedido.vazio_ficou":
+      l.titulo = `O cliente do pedido ${alvo} ficou com o vazio`;
+      det(typeof d.quantidade === "number" && d.quantidade > 1 ? `${d.quantidade} vazios a buscar` : "Vazio a buscar");
+      break;
+    case "pedido.vazio_desfeito":
+      l.titulo = `Desfez o vazio a buscar do pedido ${alvo}`;
+      det("O acerto da volta foi estornado");
+      break;
+    case "pedido.vazio_buscado":
+      l.titulo = `Buscou no cliente o vazio do pedido ${alvo}`;
+      det(typeof d.quantidade === "number" && d.quantidade > 1 ? `${d.quantidade} vazios` : "");
+      break;
     case "pedido.pix_conferido":
       l.titulo = `Conferiu o Pix do pedido ${alvo} no extrato`;
       break;
@@ -110,6 +122,12 @@ export function descrever(action: string, dados: Dados, nomes: Record<string, st
       det(`Esperado ${din(d.esperado)}, entregou ${din(d.countedCashCents)}`);
       const diff = typeof d.diff === "number" ? d.diff : 0;
       det(diff < 0 ? `Faltou ${din(-diff)}` : diff > 0 ? `Sobrou ${din(diff)}` : "");
+      if (d.vaziosQueFicaram && typeof d.vaziosQueFicaram === "object") {
+        const n = Object.values(d.vaziosQueFicaram as Record<string, number>).reduce((s, q) => s + (Number(q) || 0), 0);
+        const pedidos = Array.isArray(d.pedidos) ? d.pedidos.map((x) => `#${x}`) : [];
+        const de = pedidos.length ? ` (${pedidos.length === 1 ? "pedido" : "pedidos"} ${new Intl.ListFormat("pt-BR").format(pedidos)})` : "";
+        det(n ? `${n} ${n === 1 ? "vazio ficou" : "vazios ficaram"} com o cliente${de}` : "");
+      }
       break;
     }
     case "programado.criar":
@@ -156,6 +174,10 @@ export function descrever(action: string, dados: Dados, nomes: Record<string, st
     case "turno.estornar_lancamento":
       l.titulo = `Estornou um lançamento do turno de ${alvo || "entregador"}`;
       det(txt(d.reason) && `Motivo: ${txt(d.reason)}`);
+      if (d.vaziosDesfeitos && typeof d.vaziosDesfeitos === "object") {
+        const n = Object.values(d.vaziosDesfeitos as Record<string, number>).reduce((s, q) => s + (Number(q) || 0), 0);
+        det(n ? `${n} ${n === 1 ? "vazio voltou" : "vazios voltaram"} para o entregador` : "");
+      }
       break;
     case "turno.acerto": {
       l.titulo = `Fechou o acerto de ${alvo || "entregador"}`;

@@ -5,7 +5,8 @@ import { Clock3, MapPin, Phone } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { avisoAtual } from "@/domain/platform";
 import { AvisoPlataforma } from "@/components/aviso-plataforma";
-import { getShift, itemsForOrders, listOrders, openShiftFor, getOrder } from "@/domain/queries";
+import { getShift, itemsForOrders, listOrders, openShiftFor, getOrder, vaziosABuscar } from "@/domain/queries";
+import { buscarTambem } from "@/lib/vazios";
 import { conferirPixMp, pixDoPedido } from "@/domain/pix";
 import { PixBox } from "@/components/pix-box";
 import { logout } from "@/app/actions";
@@ -30,6 +31,8 @@ export default async function Entregador() {
     await Promise.all(details.filter((o) => o?.paymentMethod === "pix" && !o.pixConfirmedAt).map(async (o) => [o!.id, await pixDoPedido(user.tenantId, o!.id)] as const)),
   );
   const items = await itemsForOrders(user.tenantId, route.map((o) => o.id));
+  // só os da filial do turno: o vazio de outra filial não é buscado (nem dado baixa) por esta equipe
+  const aBuscar = route.length && shift ? await vaziosABuscar(user.tenantId, shift.branchId) : [];
   const done = s ? s.orders.filter((o) => o.status === "entregue") : [];
   const aviso = await avisoAtual();
 
@@ -119,6 +122,8 @@ export default async function Entregador() {
                             </li>
                           ))}
                         </ul>
+                        {/* vazio que o cliente ficou devendo de outra entrega: aproveita a viagem */}
+                        {buscarTambem(aBuscar, o.customerId, o.id) && <p className="mt-1 font-medium text-warn-fg">{buscarTambem(aBuscar, o.customerId, o.id)}</p>}
                         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 rounded-md bg-subtle px-3 py-2">
                           <span>
                             Cobrar em {paymentLabel[o.paymentMethod].toLowerCase()}

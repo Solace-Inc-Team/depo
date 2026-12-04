@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { dashboard, listDrivers, primeirosPassos, programadosParaHoje, vendidosPorProduto } from "@/domain/queries";
+import { dashboard, listDrivers, primeirosPassos, programadosParaHoje, vaziosABuscar, vendidosPorProduto } from "@/domain/queries";
 import { previsao, vaziosFaltando } from "@/lib/relatorios";
 import { after } from "next/server";
 import { cancelarPixVencidos } from "@/domain/pix";
@@ -35,13 +35,14 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
   const entregadores = await listDrivers(user.tenantId, user.branchId);
   const entregador = entregadores.find((e) => e.id === sp.entregador);
   // uma consulta não depende da outra: juntas, em vez de uma depois da outra
-  const [d, passos, contas, programados] = await Promise.all([
+  const [d, passos, contas, programados, aBuscar] = await Promise.all([
     dashboard(user.tenantId, { day: dia, driverId: entregador?.id, branchId: user.branchId }),
     // os primeiros passos são tarefas do dono; os outros perfis não têm acesso a metade das telas
     user.role === "dono" ? primeirosPassos(user.tenantId) : null,
     // contas a pagar são de quem cuida do dinheiro: dono e caixa
     user.role === "dono" || user.role === "caixa" ? contasVencendo(user.tenantId, user.branchId) : null,
     programadosParaHoje(user.tenantId, user.branchId),
+    vaziosABuscar(user.tenantId, user.branchId),
   ]);
   // conta nova no teste grátis: os primeiros passos já dizem até quando e quanto custa depois
   const testeAte = passos && user.pagoAte && (await emTesteGratis(user.tenantId)) ? user.pagoAte : null;
@@ -75,6 +76,18 @@ export default async function Painel({ searchParams }: PageProps<"/">) {
       texto: `${programados.length} ${programados.length === 1 ? "entrega programada para hoje" : "entregas programadas para hoje"}`,
       href: "/entregas",
       acao: "Lançar",
+    });
+  // vazio que ficou com o cliente (ainda tinha gás ou água no dele): não pode ser esquecido lá
+  const vazios = aBuscar.reduce((s, v) => s + v.quantidade, 0);
+  if (vazios > 0)
+    alertas.push({
+      tom: "aviso",
+      texto: `${vazios} ${vazios === 1 ? "vazio ficou" : "vazios ficaram"} com ${(() => {
+        const n = new Set(aBuscar.map((v) => v.clienteId)).size;
+        return n === 1 ? (aBuscar[0].cliente ?? "um cliente") : `${n} clientes`;
+      })()}, a buscar`,
+      href: "/entregas#vazios",
+      acao: "Ver quais",
     });
   if (d.pixSite > 0)
     alertas.push({

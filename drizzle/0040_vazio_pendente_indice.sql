@@ -1,0 +1,2 @@
+CREATE INDEX "order_items_vazio_pendente_idx" ON "order_items" USING btree ("tenant_id") WHERE "order_items"."empties_pending" > 0;--> statement-breakpoint
+ALTER TABLE "order_items" ADD CONSTRAINT "order_items_vazio_pendente_ck" CHECK ("order_items"."empties_pending" >= 0);

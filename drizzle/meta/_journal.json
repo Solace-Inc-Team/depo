@@ -274,6 +274,20 @@
       "when": 1795792084989,
       "tag": "0038_indices_por_data",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796348115316,
+      "tag": "0039_vazio_a_buscar",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796375258178,
+      "tag": "0040_vazio_pendente_indice",
+      "breakpoints": true
     }
   ]
 }

@@ -2,15 +2,15 @@ import { cloneElement, ViewTransition } from "react";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { withTenant } from "@/db";
-import { getSettings, listDrivers, listOrders, listShifts, listViagens, programadosParaHoje } from "@/domain/queries";
+import { getSettings, itemsForOrders, listDrivers, listOrders, listShifts, listViagens, programadosParaHoje, vaziosABuscar } from "@/domain/queries";
 import { duracao, todayISO } from "@/lib/period";
 import { ActionForm } from "@/components/action-form";
-import { confirmPixAction, dispatchAction, lancarProgramadoAction, pularProgramadoAction } from "@/app/actions";
+import { buscarVazioAction, confirmPixAction, dispatchAction, lancarProgramadoAction, pularProgramadoAction } from "@/app/actions";
 import { after } from "next/server";
 import { cancelarPixVencidos, PRAZO_PAGAR_MS } from "@/domain/pix";
 import { Empty, Money, PageHeader, SiteBadge, fmtTime, paymentLabel } from "@/components/ui";
 import { ResultadoRua } from "@/components/resultado-rua";
-import { Check, MessageCircle, Printer } from "lucide-react";
+import { Check, ChevronDown, MessageCircle, PackageCheck, Printer } from "lucide-react";
 import { siteUrl } from "@/lib/request";
 import { linkWhatsApp, mensagemSaida } from "@/lib/whatsapp";
 import { formatBRL } from "@/lib/money";
@@ -21,6 +21,7 @@ import { FORM_GRUPO, SaidaEmGrupo } from "./saida-grupo";
 import { AcertoVolta } from "./acerto-volta";
 import { sugerirEntregadores } from "@/lib/sugestao";
 import { SaidaEntregador } from "./saida";
+import { buscarTambem } from "@/lib/vazios";
 
 export const metadata = { title: "Entregas" };
 
@@ -52,7 +53,7 @@ export default async function Entregas() {
   // depois de a tela ir para o navegador: a conferência pergunta ao Mercado Pago (até 10 s cada) e pedido esperando
   // Pix não está na fila de entrega, então a tela não precisa esperar por ela
   after(() => cancelarPixVencidos(user.tenantId));
-  const [aPagar, waiting, inRoute, drivers, open, settings, viagens, programados] = await withTenant(user.tenantId, () =>
+  const [aPagar, waiting, inRoute, drivers, open, settings, viagens, programados, aBuscar] = await withTenant(user.tenantId, () =>
     Promise.all([
       listOrders(user.tenantId, { status: "aguardando_pagamento", branchId: user.branchId }),
       listOrders(user.tenantId, { status: "aberto", branchId: user.branchId }),
@@ -62,8 +63,13 @@ export default async function Entregas() {
       getSettings(user.tenantId),
       listViagens(user.tenantId, user.branchId),
       programadosParaHoje(user.tenantId, user.branchId),
+      vaziosABuscar(user.tenantId, user.branchId),
     ]),
   );
+  // os vasilhames das entregas que esperam acerto: no acerto da volta marca-se o vazio que ficou com o cliente
+  const vasilhames = (
+    await withTenant(user.tenantId, () => itemsForOrders(user.tenantId, viagens.filter((o) => o.status === "entregue").map((o) => o.id)))
+  ).filter((i) => i.returnsEmpty && (i.deliveredQuantity ?? i.quantity) - i.emptiesPending > 0);
   const onShift = drivers.filter((d) => open.some((s) => s.driverId === d.id));
   // mais antigo primeiro: é o próximo a sair
   const queue = [...waiting].reverse();
@@ -213,6 +219,12 @@ export default async function Entregas() {
                       {o.customerAddress || "Sem endereço"}. <Money cents={o.totalCents} />, {paymentLabel[o.paymentMethod].toLowerCase()}
                     </p>
                     {o.occurrence && <p className="mt-1 text-sm font-medium text-warn-fg">Voltou da rua: {o.occurrence}</p>}
+                    {/* o mesmo cliente ficou com um vazio de outra entrega: o entregador aproveita a viagem */}
+                    {buscarTambem(aBuscar, o.customerId, o.id) && (
+                      <p className="mt-1 flex items-start gap-1.5 text-sm font-medium text-warn-fg">
+                        <PackageCheck size={15} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" /> {buscarTambem(aBuscar, o.customerId, o.id)}
+                      </p>
+                    )}
                     {/* flex-wrap: o aviso de "escolha o entregador" desce para a linha de baixo em vez de espremer a lista */}
                     {onShift.length > 0 && (
                       <ActionForm action={dispatchAction} className="saida-unica mt-2 flex flex-wrap gap-2">
@@ -300,6 +312,11 @@ export default async function Entregas() {
                           <Link href={`/pedidos/${o.id}`} className="min-w-0 wrap-anywhere hover:text-accent">
                             <span className="num text-muted">#{o.number}</span> {o.customerName ?? "Cliente"}
                             <span className="block text-sm text-muted">{o.customerAddress}</span>
+                            {buscarTambem(aBuscar, o.customerId, o.id) && (
+                              <span className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-warn-fg">
+                                <PackageCheck size={15} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" /> {buscarTambem(aBuscar, o.customerId, o.id)}
+                              </span>
+                            )}
                           </Link>
                           <span className={`text-[13px] ${esquecido(minutesSince(o.dispatchedAt)) ? "font-medium text-warn-fg" : late(o) ? "font-semibold text-danger" : "text-muted"}`}>
                             saiu {ha(minutesSince(o.dispatchedAt))}
@@ -365,6 +382,48 @@ export default async function Entregas() {
                               </li>
                             ))}
                           </ul>
+                          {/* o cliente ainda tinha gás (ou água) no dele e ficou com o vazio: é exceção, então fica recolhido
+                              numa pergunta; marcado, o vazio entra em "Vazios a buscar" */}
+                          {(() => {
+                            const pedido = (id: string) => daVolta.find((o) => o.id === id);
+                            const daqui = vasilhames.filter((i) => pedido(i.orderId)).sort((a, b) => (pedido(a.orderId)?.number ?? 0) - (pedido(b.orderId)?.number ?? 0));
+                            if (!daqui.length) return null;
+                            return (
+                              <details>
+                                <summary className="btn btn-sm tap cursor-pointer list-none">
+                                  Algum vazio ficou com o cliente? <ChevronDown size={14} strokeWidth={1.75} className="nota-seta text-muted" aria-hidden="true" />
+                                </summary>
+                                <ul className="mt-2 divide-y divide-line rounded-lg border border-line text-sm">
+                                  {daqui.map((i) => {
+                                    const q = (i.deliveredQuantity ?? i.quantity) - i.emptiesPending;
+                                    const o = pedido(i.orderId);
+                                    return (
+                                      <li key={i.id}>
+                                        {/* a linha inteira é o alvo do toque (44 px no celular); o controle numa coluna fixa alinha caixinha e seletor */}
+                                        <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 fino:min-h-9">
+                                          <span className="flex w-16 shrink-0 items-center">
+                                            {q === 1 ? (
+                                              <Marcar name={`vazio:${i.id}`} value="1" />
+                                            ) : (
+                                              <select name={`vazio:${i.id}`} defaultValue="0" className="input h-11 w-16 px-2 fino:h-8" aria-label={`Vazios de ${i.name} que ficaram com o cliente do pedido #${o?.number}`}>
+                                                {Array.from({ length: q + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+                                              </select>
+                                            )}
+                                          </span>
+                                          <span className="min-w-0">
+                                            <span className="block truncate">
+                                              <span className="num text-muted">#{o?.number}</span> {o?.customerName ?? "Cliente"}
+                                            </span>
+                                            <span className="block text-[13px] text-muted">{q === 1 ? `1 vazio de ${i.name}` : `de ${q} vazios de ${i.name}`}</span>
+                                          </span>
+                                        </label>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              </details>
+                            );
+                          })()}
                         </AcertoVolta>
                       </JanelaAcao>
                     </div>
@@ -379,6 +438,58 @@ export default async function Entregas() {
         </section>
       </div>
       </Desliza>
+
+      {/* vazios que ficaram com o cliente (ainda tinha gás ou água no dele): a loja busca depois e dá baixa aqui */}
+      {aBuscar.length > 0 && (
+        <Desliza nome="vazios">
+        <section id="vazios" className="panel mt-6 scroll-mt-20">
+          <h2 className="h2 border-b border-line px-4 py-3">
+            Vazios a buscar <span className="font-normal text-muted">({aBuscar.reduce((s, v) => s + v.quantidade, 0)})</span>
+          </h2>
+          <ul>
+            {/* um cliente por linha, com os pedidos dele embaixo: o entregador busca tudo numa ida */}
+            {[...Map.groupBy(aBuscar, (v) => v.clienteId ?? v.orderId)].map(([chave, itens]) => (
+                <Desliza key={chave} nome={`vazio-${chave}`}>
+                  <li className="border-b border-line/60 px-4 py-3 last:border-0">
+                    {itens[0].clienteId ? (
+                      <Link href={`/clientes/${itens[0].clienteId}`} className="alvo font-semibold hover:text-accent">{itens[0].cliente ?? "Cliente"}</Link>
+                    ) : (
+                      <p className="font-semibold">{itens[0].cliente ?? "Cliente sem cadastro"}</p>
+                    )}
+                    {itens[0].endereco && <p className="text-sm text-muted wrap-anywhere">{itens[0].endereco}</p>}
+                    <ul className="mt-2 space-y-2">
+                      {itens.map((v) => (
+                        <Desliza key={v.itemId} nome={`vazio-item-${v.itemId}`}>
+                          <li className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
+                            <Link href={`/pedidos/${v.orderId}`} className="min-w-0 text-sm hover:text-accent">
+                              <span className="num text-muted">#{v.numero}</span> {v.quantidade} {v.quantidade === 1 ? "vazio" : "vazios"} de {v.produto}
+                              {v.entregueEm && <span className="text-muted">, entregue {ha(minutesSince(v.entregueEm))}</span>}
+                            </Link>
+                            <ActionForm action={buscarVazioAction} className="flex gap-2">
+                              <input type="hidden" name="itemId" value={v.itemId} />
+                              {/* buscou só parte: escolhe quantos voltaram; o resto continua na lista */}
+                              {v.quantidade > 1 ? (
+                                <select name="quantidade" defaultValue={v.quantidade} className="input h-11 w-16 px-2 fino:h-8" aria-label={`Quantos vazios do pedido #${v.numero} foram buscados`}>
+                                  {Array.from({ length: v.quantidade }, (_, n) => <option key={n} value={n + 1}>{n + 1}</option>)}
+                                </select>
+                              ) : (
+                                <input type="hidden" name="quantidade" value="1" />
+                              )}
+                              <button className="btn h-11 px-4 text-[13px] fino:h-8 fino:px-3">
+                                <PackageCheck size={14} strokeWidth={1.75} aria-hidden="true" /> {v.quantidade === 1 ? "Buscamos o vazio" : "Buscamos"}
+                              </button>
+                            </ActionForm>
+                          </li>
+                        </Desliza>
+                      ))}
+                    </ul>
+                  </li>
+                </Desliza>
+            ))}
+          </ul>
+        </section>
+        </Desliza>
+      )}
       {/* com um entregador só em turno, a barra já vem com ele */}
       {podeJuntar && <SaidaEmGrupo entregadores={onShift.map((d) => ({ id: d.id, name: d.name }))} sugerido={onShift.length === 1 ? onShift[0].id : ""} fila={queue.map((o) => o.id).join()} />}
     </>

@@ -13,7 +13,8 @@ import { AlturaSuave } from "./altura-suave";
 export function abrirJanela(d: HTMLDialogElement | null) {
   if (!d) return;
   d.showModal();
-  const campo = d.querySelector<HTMLElement>("input:not([type=hidden]):not([type=checkbox]),select,textarea");
+  // campo dentro de um <details> fechado não recebe foco: o primeiro visível é o que importa
+  const campo = [...d.querySelectorAll<HTMLElement>("input:not([type=hidden]):not([type=checkbox]),select,textarea")].find((c) => !c.closest("details:not([open])"));
   (campo ?? d.querySelector<HTMLElement>(".janela-cartao"))?.focus();
 }
 

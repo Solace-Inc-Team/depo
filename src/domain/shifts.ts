@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { tenantTransaction, type Tx } from "@/db";
-import { shifts, users, orders, stockMovements, cashEntries, expenses } from "@/db/schema";
+import { shifts, users, orders, orderItems, products, stockMovements, cashEntries, expenses, auditLog } from "@/db/schema";
 import { type Ctx, DomainError, assertRole } from "@/lib/ctx";
 import { expectedCash, cashDifference } from "@/lib/cash";
 import { formatBRL } from "@/lib/money";
@@ -95,7 +95,7 @@ export async function addCashEntry(ctx: Ctx, input: z.infer<typeof cashEntrySche
  * repasse ligado à viagem (o acerto do turno já desconta). Pedido que ainda não foi resolvido continua com
  * ele, numa viagem nova; a diferença fica registrada e aparece de novo no acerto do turno.
  */
-export async function settleTrip(ctx: Ctx, shiftId: string, tripId: string, countedCashCents: number, notes: string) {
+export async function settleTrip(ctx: Ctx, shiftId: string, tripId: string, countedCashCents: number, notes: string, vaziosQueFicaram: Record<string, number> = {}) {
   assertRole(ctx, ...CONFERENTE);
   if (!Number.isInteger(countedCashCents) || countedCashCents < 0) throw new DomainError("Informe o valor contado.");
   return tenantTransaction(ctx, async (tx) => {
@@ -106,7 +106,7 @@ export async function settleTrip(ctx: Ctx, shiftId: string, tripId: string, coun
       .where(and(eq(cashEntries.tripId, tripId), eq(cashEntries.shiftId, shift.id), isNull(cashEntries.voidedAt)));
     if (feito) throw new DomainError("Esta volta já foi acertada.");
     const daViagem = await tx
-      .select({ id: orders.id, status: orders.status, paymentMethod: orders.paymentMethod, totalCents: orders.totalCents, cashPartCents: orders.cashPartCents })
+      .select({ id: orders.id, number: orders.number, status: orders.status, paymentMethod: orders.paymentMethod, totalCents: orders.totalCents, cashPartCents: orders.cashPartCents })
       .from(orders)
       .where(and(eq(orders.shiftId, shift.id), eq(orders.tripId, tripId)));
     if (!daViagem.length) throw new DomainError("Volta não encontrada.");
@@ -132,13 +132,77 @@ export async function settleTrip(ctx: Ctx, shiftId: string, tripId: string, coun
         createdBy: ctx.userId,
       })
       .returning();
+    // o cliente ficou com o vazio (ainda tinha gás ou água no dele): o vazio não voltou com o entregador, sai do
+    // estoque e fica no pedido como vazio a buscar
+    const ficaram = Object.entries(vaziosQueFicaram).filter(([, n]) => n !== 0);
+    const pedidos = new Set<number>();
+    if (ficaram.length) {
+      // trava os pedidos antes dos itens, na mesma ordem do estorno e da busca do vazio
+      await travaPedidos(tx, daViagem.map((o) => o.id));
+      const itens = await tx
+        .select({ id: orderItems.id, orderId: orderItems.orderId, productId: orderItems.productId, quantity: orderItems.quantity, entregue: orderItems.deliveredQuantity, returnsEmpty: orderItems.returnsEmpty, pendente: orderItems.emptiesPending, name: products.name })
+        .from(orderItems)
+        .innerJoin(products, eq(products.id, orderItems.productId))
+        .where(and(eq(orderItems.tenantId, ctx.tenantId), inArray(orderItems.id, ficaram.map(([id]) => id))))
+        .for("update", { of: orderItems });
+      const c: Ctx = { ...ctx, branchId: shift.branchId };
+      for (const [id, n] of ficaram) {
+        const i = itens.find((x) => x.id === id);
+        const o = i && daViagem.find((o) => o.id === i.orderId && o.status === "entregue");
+        if (!i || !o || !i.returnsEmpty) throw new DomainError("Esse vasilhame não é de uma entrega desta volta.");
+        if (!Number.isInteger(n) || n < 0 || n > (i.entregue ?? i.quantity) - i.pendente) throw new DomainError(`Quantidade de vazios de ${i.name} inválida.`);
+        await tx.update(orderItems).set({ emptiesPending: i.pendente + n }).where(eq(orderItems.id, i.id));
+        await move(tx, c, { productId: i.productId, state: "vazio", quantity: -n, driverId: shift.driverId, shiftId: shift.id, orderId: o.id, reason: `vazio ficou com o cliente, pedido #${o.number}` }, i.name);
+        if (n) {
+          pedidos.add(o.number);
+          // no histórico do pedido também, não só no do turno
+          await audit(tx, ctx, "pedido.vazio_ficou", "order", o.id, { itemId: i.id, quantidade: n, produto: i.name });
+        }
+      }
+    }
     // o que ainda está na rua continua com ele: fica fora desta volta e entra na próxima
     const naRua = daViagem.filter((o) => o.status === "em_rota").map((o) => o.id);
     // uma viagem nova só para todos eles
     if (naRua.length) await tx.update(orders).set({ tripId: crypto.randomUUID() }).where(inArray(orders.id, naRua));
-    await audit(tx, ctx, "turno.acerto_volta", "shift", shift.id, { tripId, esperado, countedCashCents, diff, entryId: entry.id });
+    await audit(tx, ctx, "turno.acerto_volta", "shift", shift.id, { tripId, esperado, countedCashCents, diff, entryId: entry.id, vaziosQueFicaram: ficaram.length ? Object.fromEntries(ficaram) : undefined, pedidos: pedidos.size ? [...pedidos] : undefined });
     return { esperado, diff };
   });
+}
+
+// FOR UPDATE em ordem de id: quem trava mais de um pedido não cruza com quem trava os mesmos
+async function travaPedidos(tx: Tx, ids: string[]) {
+  if (ids.length) await tx.select({ id: orders.id }).from(orders).where(inArray(orders.id, ids)).orderBy(orders.id).for("update");
+}
+
+/** Os vazios marcados como "ficou com o cliente" no acerto (o do lançamento entryId) voltam a estar com o entregador. */
+async function desfazVazios(tx: Tx, ctx: Ctx, shift: { id: string; driverId: string; branchId: string }, entryId: string) {
+  const [a] = await tx
+    .select({ data: auditLog.data })
+    .from(auditLog)
+    .where(and(eq(auditLog.tenantId, ctx.tenantId), eq(auditLog.action, "turno.acerto_volta"), eq(auditLog.entity, "shift"), eq(auditLog.entityId, shift.id), sql`${auditLog.data}->>'entryId' = ${entryId}`));
+  const marcados = Object.entries((a?.data as { vaziosQueFicaram?: Record<string, number> } | null)?.vaziosQueFicaram ?? {}).filter(([, n]) => n > 0);
+  if (!marcados.length) return undefined;
+  const ids = marcados.map(([id]) => id);
+  const doPedido = await tx.select({ orderId: orderItems.orderId }).from(orderItems).where(and(eq(orderItems.tenantId, ctx.tenantId), inArray(orderItems.id, ids)));
+  await travaPedidos(tx, [...new Set(doPedido.map((i) => i.orderId))]);
+  const itens = await tx
+    .select({ id: orderItems.id, productId: orderItems.productId, pendente: orderItems.emptiesPending, orderId: orders.id, number: orders.number, status: orders.status })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(and(eq(orderItems.tenantId, ctx.tenantId), inArray(orderItems.id, ids)))
+    .for("update", { of: orderItems });
+  const c: Ctx = { ...ctx, branchId: shift.branchId };
+  for (const [id, n] of marcados) {
+    const i = itens.find((x) => x.id === id);
+    if (!i) continue;
+    // já buscado ou pedido estornado: o vazio não está mais "com o cliente" para voltar ao entregador
+    if (i.pendente < n)
+      throw new DomainError(`O vazio do pedido #${i.number} já foi buscado${i.status === "estornado" ? " ou o pedido foi estornado" : ""}. Este acerto não pode mais ser estornado.`);
+    await tx.update(orderItems).set({ emptiesPending: i.pendente - n }).where(eq(orderItems.id, i.id));
+    await move(tx, c, { productId: i.productId, state: "vazio", quantity: n, driverId: shift.driverId, shiftId: shift.id, orderId: i.orderId, reason: `estorno do acerto: vazio do pedido #${i.number} voltou ao entregador` });
+    await audit(tx, ctx, "pedido.vazio_desfeito", "order", i.orderId, { itemId: i.id, quantidade: n });
+  }
+  return Object.fromEntries(marcados);
 }
 
 export async function voidCashEntry(ctx: Ctx, entryId: string, reason: string) {
@@ -152,7 +216,7 @@ export async function voidCashEntry(ctx: Ctx, entryId: string, reason: string) {
     if (!e) throw new DomainError("Lançamento não encontrado.");
     // trava o turno antes de mexer: o acerto não pode fechar com a conta mudando
     const [open] = await tx
-      .select({ id: shifts.id })
+      .select({ id: shifts.id, driverId: shifts.driverId, branchId: shifts.branchId })
       .from(shifts)
       .where(and(eq(shifts.id, e.shiftId), eq(shifts.status, "aberto")))
       .for("update");
@@ -165,7 +229,9 @@ export async function voidCashEntry(ctx: Ctx, entryId: string, reason: string) {
       .returning({ id: cashEntries.id });
     if (!done) throw new DomainError("Lançamento já estornado.");
     if (e.expenseId) await tx.update(expenses).set(voided).where(eq(expenses.id, e.expenseId));
-    await audit(tx, ctx, "turno.estornar_lancamento", "shift", e.shiftId, { entryId: e.id, reason });
+    // estornar o acerto da volta desfaz os vazios marcados nele: voltam a estar com o entregador, e o novo acerto marca de novo
+    const vazios = e.tripId ? await desfazVazios(tx, ctx, open, e.id) : undefined;
+    await audit(tx, ctx, "turno.estornar_lancamento", "shift", e.shiftId, { entryId: e.id, reason, vaziosDesfeitos: vazios });
   });
 }
 

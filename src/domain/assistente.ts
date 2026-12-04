@@ -63,7 +63,7 @@ const FERRAMENTAS: B.BetaTool[] = [
     "Vendas entregues no período: total, quantidade de pedidos, formas de pagamento, venda por dia, por produto e por entregador, descontos, taxas de entrega, cancelados, despesas pagas e fiado recebido. Até 366 dias.",
     periodo,
   ),
-  ferramenta("estoque", "Estoque agora na filial: cheios, vazios e reservados por produto, mínimo, venda média por dia (últimos 28 dias), quantos dias dura e quanto pedir para cobrir uma semana."),
+  ferramenta("estoque", "Estoque agora na filial: cheios, vazios, vazios a buscar nos clientes e reservados por produto, mínimo, venda média por dia (últimos 28 dias), quantos dias dura e quanto pedir para cobrir uma semana."),
   ferramenta("situacao_agora", "O que está acontecendo agora: pedidos esperando saída, em rota, atrasados, devolvidos com ocorrência, Pix para conferir e há quantos minutos espera o pedido mais antigo."),
   ferramenta("contas_a_pagar", "Contas a pagar em aberto: total, total vencido e as próximas, com fornecedor, valor e vencimento."),
   ferramenta("fiado", "Clientes que devem fiado: total em aberto e os que devem, com valor e desde quando."),
@@ -134,6 +134,8 @@ async function consultar(nome: string, input: Record<string, unknown>, user: Ses
             cheios: p.fullStore,
             reservados_em_pedidos: p.reserved,
             vazios: p.emptyStore,
+            // ficaram com o cliente (ainda tinha gás ou água no dele): a loja precisa buscar
+            vazios_a_buscar_nos_clientes: p.emptyCustomers,
             em_rota_cheios: p.fullTransit,
             minimo: p.minStock,
             abaixo_do_minimo: p.low,

@@ -100,6 +100,7 @@ const orderCols = {
   dispatchedAt: orders.dispatchedAt,
   origin: orders.origin,
   occurrence: orders.occurrence,
+  customerId: orders.customerId,
   customerName: customers.name,
   customerPhone: customers.phone,
   // endereço escolhido no pedido, ou o principal do cliente
@@ -229,7 +230,6 @@ export const getOrder = scoped(async function getOrder(tenantId: string, id: str
   const [o] = await db
     .select({
       ...orderCols,
-      customerId: orders.customerId,
       customerReference: sql<string | null>`case when ${orders.address} is null then ${customers.reference} else ${orders.reference} end`,
       deliveryFeeCents: orders.deliveryFeeCents,
       discountCents: orders.discountCents,
@@ -257,6 +257,7 @@ export const getOrder = scoped(async function getOrder(tenantId: string, id: str
       deliveredQuantity: orderItems.deliveredQuantity,
       unitPriceCents: orderItems.unitPriceCents,
       returnsEmpty: orderItems.returnsEmpty,
+      emptiesPending: orderItems.emptiesPending,
     })
     .from(orderItems)
     .innerJoin(products, eq(products.id, orderItems.productId))
@@ -304,11 +305,34 @@ export const getSettings = scoped(async function getSettings(tenantId: string) {
 export const itemsForOrders = scoped(async function itemsForOrders(tenantId: string, orderIds: string[]) {
   if (!orderIds.length) return [];
   return db
-    .select({ id: orderItems.id, orderId: orderItems.orderId, name: products.name, quantity: orderItems.quantity, unitPriceCents: orderItems.unitPriceCents, returnsEmpty: orderItems.returnsEmpty })
+    .select({ id: orderItems.id, orderId: orderItems.orderId, name: products.name, quantity: orderItems.quantity, deliveredQuantity: orderItems.deliveredQuantity, unitPriceCents: orderItems.unitPriceCents, returnsEmpty: orderItems.returnsEmpty, emptiesPending: orderItems.emptiesPending })
     .from(orderItems)
     .innerJoin(products, eq(products.id, orderItems.productId))
     .where(and(eq(orderItems.tenantId, tenantId), inArray(orderItems.orderId, orderIds)));
 });
+
+/** Os vazios que ficaram com o cliente e ainda não foram buscados, do mais antigo para o mais novo. */
+export const vaziosABuscar = scoped((tenantId: string, branchId: string | null) =>
+  db
+    .select({
+      itemId: orderItems.id,
+      quantidade: orderItems.emptiesPending,
+      produto: products.name,
+      orderId: orders.id,
+      numero: orders.number,
+      entregueEm: orders.deliveredAt,
+      clienteId: orders.customerId,
+      cliente: customers.name,
+      endereco: sql<string | null>`coalesce(${orders.address}, ${customers.address})`,
+      telefone: customers.phone,
+    })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .innerJoin(products, eq(products.id, orderItems.productId))
+    .leftJoin(customers, eq(customers.id, orders.customerId))
+    .where(and(eq(orderItems.tenantId, tenantId), sql`${orderItems.emptiesPending} > 0`, branchId ? eq(orders.branchId, branchId) : undefined))
+    // sem limite: cada linha é um vazio que a loja ainda não tem; cortar a lista faria o Painel contar menos que o Estoque
+    .orderBy(asc(orders.deliveredAt)));
 
 export const stockOverview = scoped(async function stockOverview(tenantId: string, branchId: string) {
   const prods = await listProducts(tenantId);
@@ -330,6 +354,13 @@ export const stockOverview = scoped(async function stockOverview(tenantId: strin
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
     .where(and(eq(orders.tenantId, tenantId), eq(orders.branchId, branchId), inArray(orders.status, ["aberto", "aguardando_pagamento"])))
     .groupBy(orderItems.productId);
+  // vazios que ficaram com clientes: fora da loja e da rua, mas ainda da empresa (entram no total de vasilhames)
+  const comClientes = await db
+    .select({ productId: orderItems.productId, qty: sql<number>`sum(${orderItems.emptiesPending})::int` })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(and(eq(orderItems.tenantId, tenantId), eq(orders.branchId, branchId), sql`${orderItems.emptiesPending} > 0`))
+    .groupBy(orderItems.productId);
   return prods.map((p) => {
     const mine = rows.filter((r) => r.productId === p.id);
     const sum = (state: "cheio" | "vazio" | "avariado", atStore: boolean) =>
@@ -345,6 +376,7 @@ export const stockOverview = scoped(async function stockOverview(tenantId: strin
       emptyStore: sum("vazio", true),
       fullTransit: sum("cheio", false),
       emptyTransit: sum("vazio", false),
+      emptyCustomers: comClientes.find((h) => h.productId === p.id)?.qty ?? 0,
       // no mínimo ainda não é "abaixo do mínimo": com 10 e mínimo 10 o aviso não aparece
       low: p.active && p.minStock > 0 && fullStore < p.minStock,
     };

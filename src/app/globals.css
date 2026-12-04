@@ -3934,7 +3934,7 @@ li:has(input[form="saida-grupo"]:checked) .saida-unica {
 .nota-seta {
   transition: rotate var(--dur) var(--ease-out);
 }
-.nota-linha[open] .nota-seta {
+details[open] > summary .nota-seta {
   rotate: 180deg;
 }
 .nota-barra {
@@ -4511,37 +4511,6 @@ li:has(input[form="saida-grupo"]:checked) .saida-unica {
   box-shadow: 0 0 22px 5px color-mix(in srgb, var(--marca) 50%, transparent);
   animation: ponto-acende 900ms var(--ease-out) backwards;
 }
-.assistente-anel {
-  position: absolute;
-  width: 520px;
-  height: 520px;
-  z-index: -1;
-  border-radius: 50%;
-  /* onda de luz, sem traço: passando por trás da saudação ela clareia o fundo em vez de riscar o texto */
-  background: radial-gradient(circle, transparent 52%, color-mix(in srgb, var(--marca) 26%, transparent) 64%, transparent 71%);
-  opacity: 0;
-  scale: 0.03;
-  animation: anel-abre 7.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.6s infinite;
-}
-.assistente-anel:nth-child(2) {
-  animation-delay: 3.1s;
-}
-.assistente-anel:nth-child(3) {
-  animation-delay: 5.6s;
-}
-@keyframes anel-abre {
-  0% {
-    opacity: 0;
-    scale: 0.03;
-  }
-  12% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    scale: 1;
-  }
-}
 @keyframes ponto-acende {
   0% {
     opacity: 0;
@@ -4690,15 +4659,10 @@ li:has(input[form="saida-grupo"]:checked) .saida-unica {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* o ponto já aceso, o brilho parado e um anel só, parado no meio do caminho */
+  /* o ponto já aceso e o brilho parado; os pontos de luz ficam parados (o Particles lê o mesmo ajuste) */
   .assistente-fonte::before,
-  .assistente-fonte > .assistente-ponto,
-  .assistente-anel {
+  .assistente-fonte > .assistente-ponto {
     animation: none;
-  }
-  .assistente-anel:first-child {
-    opacity: 0.35;
-    scale: 0.45;
   }
   .assistente-ponto[data-estado="pensando"],
   .texto-brilho {
@@ -4730,4 +4694,29 @@ li:has(input[form="saida-grupo"]:checked) .saida-unica {
    sem cortar o "Total de vasilhames", que é a conferência da tela */
 .estoque-grade th {
   white-space: normal;
+}
+
+/* os pontos de luz em volta do ponto, na abertura do assistente: somem para as bordas e saem junto com a entrada */
+.assistente-efeito {
+  /* centrado no ponto (--ponto-y, medido em conversa.tsx); o tamanho fica parado na saída, sem o canvas se refazer */
+  position: absolute;
+  left: 50%;
+  top: var(--ponto-y, 34%);
+  width: var(--efeito-w, 100%);
+  height: var(--efeito-h, 100%);
+  translate: -50% -50%;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  animation: fade-in 1.2s var(--ease-out) 0.2s backwards;
+}
+/* alto contraste: só o ponto, sem a nuvem de luz animada por trás do texto */
+@media (forced-colors: active) {
+  .assistente-efeito {
+    display: none;
+  }
+}
+.assistente-entrada[data-saindo] > .assistente-efeito {
+  animation: 260ms ease-in both fade-out;
 }
