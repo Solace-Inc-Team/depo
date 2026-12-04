@@ -347,7 +347,7 @@ export function Conversa({
         {entrada.montado && (
           <div ref={centraNoPonto} className="assistente-entrada" data-saindo={entrada.saindo || undefined}>
             {/* a luz da tela nasce do ponto: ele acende, o brilho respira e pontos de luz vêm dele na direção de quem
-                olha, atraídos pelo ponteiro (Particles do React Bits) */}
+                olha, sem reagir ao ponteiro (Particles do React Bits) */}
             <div aria-hidden="true" className="assistente-efeito">
               <Particles
                 particleCount={320}
@@ -359,7 +359,7 @@ export function Conversa({
                 particleBaseSize={130}
                 glow={0.8}
                 twinkle={0.4}
-                hoverEffect="attract"
+                moveParticlesOnHover={false}
                 drift="forward"
                 driftSpeed={0.5}
                 clickBurst={false}
